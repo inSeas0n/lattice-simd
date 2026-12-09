@@ -1917,8 +1917,8 @@ int main(int argc, char** argv) {
     }
 
     // Write JSON report
-    std::filesystem::create_directories("results/stage4");
-    std::ofstream ofs("results/stage4/cpu_avx512_results.json");
+    std::filesystem::create_directories("benchmarks/spherelut");
+    std::ofstream ofs("benchmarks/spherelut/stage4_cpu_avx512_results.json");
     ofs << "{\n";
     ofs << "  \"cpu\": \"AMD Ryzen 7 9800X3D (8C/16T Zen 5, 96 MiB 3D V-Cache, DDR5-5200 1-CCD GMI3)\",\n";
     ofs << "  \"avx512_vbmi\": " << (LATTICE_HAS_AVX512_VBMI ? "true" : "false") << ",\n";
@@ -1950,6 +1950,6 @@ int main(int argc, char** argv) {
             << (i + 1 < rows.size() ? ",\n" : "\n");
     }
     ofs << "  ]\n}\n";
-    std::printf("\nWrote results/stage4/cpu_avx512_results.json cleanly!\n");
+    std::printf("\nWrote benchmarks/spherelut/stage4_cpu_avx512_results.json cleanly!\n");
     return 0;
 }

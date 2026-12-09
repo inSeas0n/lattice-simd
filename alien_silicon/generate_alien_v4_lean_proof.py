@@ -24,8 +24,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-OUT_DIR = Path(__file__).resolve().parent.parent / "proofs" / "lean"
-SUPEROPT_JSON = OUT_DIR / "alien_superopt_results.json"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OUT_DIR = REPO_ROOT / "proofs" / "lean"
+BENCH_DIR = REPO_ROOT / "benchmarks" / "alien_silicon"
+SUPEROPT_JSON = BENCH_DIR / "alien_superopt_results.json"
 
 
 def h64(x: int) -> str:
@@ -630,8 +632,8 @@ theorem corrupted_csa_le3_rejects_witness_fails :
 end Alien_Superopt_Neg
 """
 
-    (OUT_DIR / "AlienSuperoptProof.lean").write_text(lean_pos, encoding="utf-8")
-    (OUT_DIR / "AlienSuperoptNeg.lean").write_text(lean_neg, encoding="utf-8")
+    (OUT_DIR / "AlienSuperoptProof.lean").write_text(lean_pos, encoding="utf-8", newline="\n")
+    (OUT_DIR / "AlienSuperoptNeg.lean").write_text(lean_neg, encoding="utf-8", newline="\n")
     print(f"Wrote {OUT_DIR / 'AlienSuperoptProof.lean'} and AlienSuperoptNeg.lean")
 
 

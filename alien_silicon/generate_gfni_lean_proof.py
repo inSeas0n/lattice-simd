@@ -22,20 +22,22 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-OUT_DIR = Path(__file__).resolve().parent.parent / "proofs" / "lean"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OUT_DIR = REPO_ROOT / "proofs" / "lean"
+BENCH_DIR = REPO_ROOT / "benchmarks" / "alien_silicon"
 
 
 def gf2_affine_byte(x: int, A: int, imm8: int = 0) -> int:
     out = 0
     for r in range(8):
         row = (A >> (8 * r)) & 0xFF
-        bit = (bin(x & row).count("1") ^ ((imm8 >> (7 - r)) & 1)) & 1
+        bit = ((x & row).bit_count() ^ ((imm8 >> (7 - r)) & 1)) & 1
         out |= bit << (7 - r)
     return out
 
 
 def main() -> None:
-    cfg = json.loads((OUT_DIR / "gfni_constants.json").read_text(encoding="utf-8"))
+    cfg = json.loads((BENCH_DIR / "gfni_constants.json").read_text(encoding="utf-8"))
     M_ENC = cfg["M_ENC"]
     M_H1 = cfg["M_H1"]
     M_P_DUAL = cfg["M_P_DUAL"]
@@ -851,8 +853,8 @@ theorem corrupted_gfni_h1_still_annihilates_basis0_fails :
 end GFNI_Leech_Neg
 """
 
-    (OUT_DIR / "LeechGolayGFNIProof.lean").write_text(lean_pos, encoding="utf-8")
-    (OUT_DIR / "LeechGolayGFNINeg.lean").write_text(lean_neg, encoding="utf-8")
+    (OUT_DIR / "LeechGolayGFNIProof.lean").write_text(lean_pos, encoding="utf-8", newline="\n")
+    (OUT_DIR / "LeechGolayGFNINeg.lean").write_text(lean_neg, encoding="utf-8", newline="\n")
     print(f"Wrote {OUT_DIR / 'LeechGolayGFNIProof.lean'} and LeechGolayGFNINeg.lean")
 
 

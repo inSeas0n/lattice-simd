@@ -12,10 +12,14 @@ from __future__ import annotations
 import json
 from itertools import combinations
 from pathlib import Path
+
 import numpy as np
 
 OUT_DIR = Path(__file__).resolve().parent
-LATTICE_JSON = Path(__file__).resolve().parent.parent / "benchmarks" / "nested_voronoi" / "lattice_constants.json"
+REPO_ROOT = OUT_DIR.parent
+CPP_DIR = OUT_DIR / "cpp"
+BENCH_DIR = REPO_ROOT / "benchmarks" / "alien_silicon"
+LATTICE_JSON = REPO_ROOT / "benchmarks" / "nested_voronoi" / "lattice_constants.json"
 
 
 def pack_gf2_mat8(M: np.ndarray) -> int:
@@ -37,7 +41,7 @@ def gf2_affine_byte(x: int, A: int, imm8: int = 0) -> int:
     out = 0
     for r in range(8):
         row = (A >> (8 * r)) & 0xFF
-        bit = (bin(x & row).count("1") ^ ((imm8 >> (7 - r)) & 1)) & 1
+        bit = ((x & row).bit_count() ^ ((imm8 >> (7 - r)) & 1)) & 1
         out |= bit << (7 - r)
     return out
 
@@ -430,7 +434,9 @@ static constexpr uint64_t GFNI_MOG_COL   = {fmt_u64(A_MOG_COL)};
 
 }} // namespace gfni_leech
 """
-    (OUT_DIR / "gfni_leech_tables.hpp").write_text(hpp, encoding="utf-8")
+    CPP_DIR.mkdir(parents=True, exist_ok=True)
+    BENCH_DIR.mkdir(parents=True, exist_ok=True)
+    (CPP_DIR / "gfni_leech_tables.hpp").write_text(hpp, encoding="utf-8", newline="\n")
 
     # Save exact JSON constants for Python tests and Lean generator
     json_out = {
@@ -449,8 +455,10 @@ static constexpr uint64_t GFNI_MOG_COL   = {fmt_u64(A_MOG_COL)};
         "A_H6_HI": A_H6_HI,
         "A_MOG_COL": A_MOG_COL,
     }
-    (OUT_DIR / "gfni_constants.json").write_text(json.dumps(json_out, indent=2), encoding="utf-8")
-    print(f"Wrote {OUT_DIR / 'gfni_leech_tables.hpp'} and gfni_constants.json")
+    (BENCH_DIR / "gfni_constants.json").write_text(
+        json.dumps(json_out, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    print(f"Wrote {CPP_DIR / 'gfni_leech_tables.hpp'} and {BENCH_DIR / 'gfni_constants.json'}")
 
 
 if __name__ == "__main__":

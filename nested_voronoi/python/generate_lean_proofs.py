@@ -1159,12 +1159,12 @@ def main() -> None:
     bw_pos, bw_neg = gen_bw16_lean(data)
     # Fix minor syntax in bw_pos (`nlinarith_or_mul` -> `have hmul`)
     bw_pos = bw_pos.replace("nlinarith_or_mul : 1 * 1 ≤ x * x :=", "have hmul : 1 * 1 ≤ x * x :=")
-    (lean_dir / "BW16LatticeProof.lean").write_text(bw_pos, encoding="utf-8")
-    (lean_dir / "BW16LatticeNeg.lean").write_text(bw_neg, encoding="utf-8")
+    (lean_dir / "BW16LatticeProof.lean").write_text(bw_pos, encoding="utf-8", newline="\n")
+    (lean_dir / "BW16LatticeNeg.lean").write_text(bw_neg, encoding="utf-8", newline="\n")
 
     l24_pos, l24_neg = gen_leech24_lean(data)
-    (lean_dir / "Leech24LatticeProof.lean").write_text(l24_pos, encoding="utf-8")
-    (lean_dir / "Leech24LatticeNeg.lean").write_text(l24_neg, encoding="utf-8")
+    (lean_dir / "Leech24LatticeProof.lean").write_text(l24_pos, encoding="utf-8", newline="\n")
+    (lean_dir / "Leech24LatticeNeg.lean").write_text(l24_neg, encoding="utf-8", newline="\n")
 
     print(f"Wrote 4 Lean 4.36.0 proof files to {lean_dir}")
 

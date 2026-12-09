@@ -32,11 +32,13 @@ from typing import Any
 
 import numpy as np
 import z3
-
-from compile_gfni_tables import gf2_affine_byte, gf2_rref, pack_gf2_mat8
+from compile_gfni_tables import gf2_rref, pack_gf2_mat8
 
 OUT_DIR = Path(__file__).resolve().parent
-LATTICE_JSON = Path(__file__).resolve().parent.parent / "benchmarks" / "nested_voronoi" / "lattice_constants.json"
+REPO_ROOT = OUT_DIR.parent
+CPP_DIR = OUT_DIR / "cpp"
+BENCH_DIR = REPO_ROOT / "benchmarks" / "alien_silicon"
+LATTICE_JSON = REPO_ROOT / "benchmarks" / "nested_voronoi" / "lattice_constants.json"
 
 
 # ---------------------------------------------------------------------------
@@ -609,8 +611,7 @@ def _dist3_exact_capped(target: int, basis: list[int], pair_xors: set[int]) -> i
     best_w = target.bit_count()
     for b in basis:
         w = (target ^ b).bit_count()
-        if w < best_w:
-            best_w = w
+        best_w = min(best_w, w)
     # Each 3-XOR gate can eliminate at most 2 raw input bits (or 2 basis elements)
     return max(2, (best_w + 1) // 2)
 
@@ -764,7 +765,6 @@ def _synthesize_once_lop3(
 
         # 2. Score candidate intermediate signals (pairs + targeted triples!)
         # Compute per-target bit support overlap to prioritize high-value pairs & triples
-        rem_cnt = len(remaining)
         best_cand: tuple[int, int, int] | None = None
         best_score = -1e18
 
@@ -1294,7 +1294,7 @@ def fmt_u64(v: int) -> str:
 def main() -> None:
     data = json.loads(LATTICE_JSON.read_text(encoding="utf-8"))
     G_mog = np.array(data["Leech24"]["G_golay"], dtype=np.int64) & 1
-    G_rref, piv, nonpiv = gf2_rref(G_mog)
+    G_rref, _piv, nonpiv = gf2_rref(G_mog)
     P = G_rref[:, nonpiv] & 1  # 12x12 self-dual parity matrix (P @ P.T == I mod 2)
 
     # S1: Dual-distance-optimal subcodes [24, 8, 8] and [24, 11, 8]
@@ -1342,7 +1342,11 @@ def main() -> None:
         "csa_popcnt12_lop3": s4,
         "z3_all_unsat": True,
     }
-    (OUT_DIR / "alien_superopt_results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    BENCH_DIR.mkdir(parents=True, exist_ok=True)
+    CPP_DIR.mkdir(parents=True, exist_ok=True)
+    (BENCH_DIR / "alien_superopt_results.json").write_text(
+        json.dumps(results, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
     # Emit alien_superopt_tables.hpp (shared by AVX-512 C++20 benches)
     G8_rows_u32 = [sum(int(s1["G8_sys"][r][c]) << c for c in range(24)) for r in range(8)]
@@ -1481,8 +1485,8 @@ static inline __m512i csa_popcnt12_le2_avx512(const __m512i s[12]) {{
 
 }} // namespace alien_superopt
 """
-    (OUT_DIR / "alien_superopt_tables.hpp").write_text(hpp, encoding="utf-8")
-    print(f"Wrote {OUT_DIR / 'alien_superopt_tables.hpp'} and alien_superopt_results.json")
+    (CPP_DIR / "alien_superopt_tables.hpp").write_text(hpp, encoding="utf-8", newline="\n")
+    print(f"Wrote {CPP_DIR / 'alien_superopt_tables.hpp'} and {BENCH_DIR / 'alien_superopt_results.json'}")
 
 
 if __name__ == "__main__":

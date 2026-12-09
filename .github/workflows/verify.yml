@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
 
 jobs:
   verify:
@@ -13,12 +16,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check LF line endings and whitespace
         run: git diff --check
-      - uses: astral-sh/setup-uv@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
       - name: Sync dependencies
         run: uv sync --group dev
-      - name: Lint with ruff
-        run: uv run ruff check verify_lattice_simd.py tests/
-      - name: Run Z3 equivalence, benchmark invariants, and SHA-256 verification
-        run: uv run python verify_lattice_simd.py --check-sha256
+      - name: Lint all Python sources with ruff
+        run: uv run ruff check .
+      - name: Run Z3 equivalence, benchmark invariants, SHA-256, and Lean 4.36.0 proofs
+        run: uv run python verify_lattice_simd.py --check-sha256 --check-lean
       - name: Run pytest suite
         run: uv run pytest tests/ -q

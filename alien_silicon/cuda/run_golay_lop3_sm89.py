@@ -32,10 +32,12 @@ from pathlib import Path
 import numpy as np
 
 OUT_DIR = Path(__file__).resolve().parent
-SUPEROPT_JSON = OUT_DIR / "alien_superopt_results.json"
-GFNI_CFG_JSON = OUT_DIR / "gfni_constants.json"
+REPO_ROOT = OUT_DIR.parents[1]
+BENCH_DIR = REPO_ROOT / "benchmarks" / "alien_silicon"
+SUPEROPT_JSON = BENCH_DIR / "alien_superopt_results.json"
+GFNI_CFG_JSON = BENCH_DIR / "gfni_constants.json"
 CU_OUT = OUT_DIR / "golay_lop3_sm89.cu"
-JSON_OUT = OUT_DIR / "golay_lop3_sm89_results.json"
+JSON_OUT = BENCH_DIR / "golay_lop3_sm89_results.json"
 
 
 # ============================================================================
@@ -225,7 +227,7 @@ def emit_linear_slp_fn(fn_name: str, slp: dict, n_in: int, n_out: int) -> str:
     lines = [
         f"__device__ __forceinline__ void {fn_name}(const uint32_t x[{n_in}], uint32_t y[{n_out}]) {{",
         f"    uint32_t w[{n_in + len(gates)}];",
-        f"    #pragma unroll",
+        "    #pragma unroll",
         f"    for (int i = 0; i < {n_in}; ++i) w[i] = x[i];",
     ]
     for idx, (a, b, c) in enumerate(gates):
@@ -319,8 +321,8 @@ def emit_folded_row_probes(
 
 
 def build_cuda_source(sup: dict, cfg: dict) -> tuple[str, dict]:
-    P_rows = cfg["P_rows_12"]
-    PT_rows = cfg["PT_rows_12"]
+    _ = cfg["P_rows_12"]
+    _ = cfg["PT_rows_12"]
     # H6 parity matrix rows (6x6 over F2)
     # In F4: d3 = a + w*b + w*c, d4 = w*a + b + w*c, d5 = w*a + w*b + c; w*(x0,x1) = (x1, x0^x1)
     # Wait: let's match exact H6_parity matrix from superopt_alien_isa.py!
@@ -1405,7 +1407,7 @@ def main() -> None:
 
     fp16_ms = k3_res["FP16-Dense"]["cold_l2_ms"]
     rab_ms = k3_res["RaBitQ-1.0b"]["cold_l2_ms"]
-    for name, d in k3_res.items():
+    for d in k3_res.values():
         d["speedup_vs_fp16"] = round(fp16_ms / d["cold_l2_ms"], 2)
         d["speedup_vs_rabitq1b"] = round(rab_ms / d["cold_l2_ms"], 2)
 

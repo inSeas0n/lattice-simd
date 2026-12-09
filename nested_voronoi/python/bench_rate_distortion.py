@@ -7,6 +7,7 @@ import json
 import math
 from itertools import product
 from pathlib import Path
+
 import numpy as np
 
 
@@ -335,7 +336,7 @@ def nv_quantize_batch(X: np.ndarray, lattice: str, B: float, beta: float, wrap: 
     Returns (X_hat, overload_mask).
     """
     is_half = abs((B * 2) - round(B * 2)) < 1e-9 and (round(B * 2) % 2 == 1)
-    k = int(math.floor(B))
+    k = math.floor(B)
 
     if lattice == "Z":
         # Scalar uniform symmetric quantizer with 2^B levels (for integer B)
@@ -343,7 +344,6 @@ def nv_quantize_batch(X: np.ndarray, lattice: str, B: float, beta: float, wrap: 
         if not is_half:
             levels = 1 << k
             half_l = levels / 2.0
-            q = np.floor(X / beta + 0.5)  # wait: centered at 0 -> [-L/2, L/2-1] + 0.5
             q_clip = np.clip(np.floor(X / beta), -half_l, half_l - 1) + 0.5
             ov = (np.floor(X / beta) < -half_l) | (np.floor(X / beta) > half_l - 1)
             return q_clip * beta, np.any(ov, axis=1)
@@ -515,7 +515,7 @@ def main() -> None:
             row["LloydMax_1D_dB"] = round(lm_sqnr[int(B)], 2)
         for name, X_cur in [("Z", X_z), ("E8", X_e8), ("BW16", X_bw16), ("Leech24", X_l24)]:
             # Subsample Leech24 slightly only if slow? 2400 blocks takes ~0.04s per beta!
-            sq, beta_opt, ov = best_single_beta_sqnr(X_cur, name, B)
+            sq, _beta_opt, ov = best_single_beta_sqnr(X_cur, name, B)
             row[f"{name}_dB"] = round(sq, 2)
             row[f"{name}_ov_pct"] = round(100.0 * ov, 2)
         single_beta_table.append(row)

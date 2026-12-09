@@ -350,9 +350,10 @@ int main(int argc, char** argv) {
     CudaApi api;
     api.init_nvrtc();
 
-    // 1. Compile cuda/spherelut_sm89_kernels.cu to native sm_89 CUBIN via NVRTC 13.0
-    std::ifstream ifs("cuda/spherelut_sm89_kernels.cu");
-    if (!ifs) { std::fprintf(stderr, "FATAL: cannot open cuda/spherelut_sm89_kernels.cu\n"); return 1; }
+    // 1. Compile spherelut/cuda/spherelut_sm89_kernels.cu to native sm_89 CUBIN via NVRTC 13.0
+    std::ifstream ifs("spherelut/cuda/spherelut_sm89_kernels.cu");
+    if (!ifs) ifs.open("cuda/spherelut_sm89_kernels.cu");
+    if (!ifs) { std::fprintf(stderr, "FATAL: cannot open spherelut/cuda/spherelut_sm89_kernels.cu\n"); return 1; }
     std::stringstream ss; ss << ifs.rdbuf(); std::string src = ss.str();
 
     nvrtcProgram prog = nullptr;
@@ -1212,8 +1213,8 @@ int main(int argc, char** argv) {
     }
 
     // Write JSON report
-    std::filesystem::create_directories("results/stage4");
-    std::ofstream ofs("results/stage4/cuda_sm89_results.json");
+    std::filesystem::create_directories("benchmarks/spherelut");
+    std::ofstream ofs("benchmarks/spherelut/stage4_cuda_sm89_results.json");
     ofs << "{\n";
     ofs << "  \"gpu\": \"" << dname << "\",\n";
     ofs << "  \"cubin_bytes\": " << cubin_sz << ",\n";
@@ -1232,7 +1233,7 @@ int main(int argc, char** argv) {
             << (i + 1 < rows.size() ? ",\n" : "\n");
     }
     ofs << "  ]\n}\n";
-    std::printf("\nWrote results/stage4/cuda_sm89_results.json cleanly!\n");
+    std::printf("\nWrote benchmarks/spherelut/stage4_cuda_sm89_results.json cleanly!\n");
 
     api.cuEventDestroy_v2(ev0);
     api.cuEventDestroy_v2(ev1);
