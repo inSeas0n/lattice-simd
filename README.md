@@ -11,7 +11,7 @@
   <a href="https://doi.org/10.5281/zenodo.25025978"><img src="https://img.shields.io/badge/v1.0.1_DOI-10.5281%2Fzenodo.25025978-3085ff?style=flat-square" alt="v1.0.1 DOI"></a>
   <a href="https://doi.org/10.5281/zenodo.25025977"><img src="https://img.shields.io/badge/Concept_DOI-10.5281%2Fzenodo.25025977-5c6370?style=flat-square" alt="Concept DOI"></a>
   <a href="https://github.com/inSeas0n/lattice-simd/actions/workflows/verify.yml"><img src="https://img.shields.io/github/actions/workflow/status/inSeas0n/lattice-simd/verify.yml?branch=main&style=flat-square&label=CI" alt="Verify lattice-simd"></a>
-  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/Code-MIT_OR_Apache--2.0-3085ff?style=flat-square" alt="Code License: MIT OR Apache-2.0"></a>
+  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/Code-MIT_OR_Apache--2.0-3085ff?style=flat-square" alt="Code License: MIT OR Apache-2.0"></a><br>
   <a href="LICENSE-DATA-CC0"><img src="https://img.shields.io/badge/Data_%26_Proofs-CC0--1.0-30b89b?style=flat-square" alt="Data License: CC0-1.0"></a>
   <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://img.shields.io/badge/Paper_%26_Docs-CC--BY--4.0-e5a000?style=flat-square" alt="Paper License: CC-BY-4.0"></a>
   <a href="https://orcid.org/0009-0007-1081-324X"><img src="https://img.shields.io/badge/ORCID-0009--0007--1081--324X-a6ce39?style=flat-square&logo=orcid&logoColor=white" alt="ORCID"></a>
@@ -51,7 +51,7 @@
 - **Saturating Unsigned 16-Bit Tropical Semiring Exact CVP:** Because $\Lambda_{24}$ coordinates share uniform parity (`leech24_pair_sum_diff_even`) and scaled covering radius squared stays $\le 16384$ up to $B = 5.0$, the 4-state MOG Hexacode trellis executes branchlessly in `([0, 65535], min, _mm512_adds_epu16)` inside Zen 5 L1D (`~24 KiB`).
 - **Rate-Distortion & Bare-Metal Silicon:**
   - Granular NSM strict hierarchy: $Z = 0.083946 > E_8 = 0.071730 > BW_{16} = 0.068075 > \Lambda_{24} = 0.065728$.
-  - Adaptive 4-scale block-$\beta$ $\Lambda_{24}$ operates within **`0.84–1.14 dB` of the Shannon bound** (vs. `1.77–2.02 dB` for $E_8$); $D=768$ MIPS `R10@10` at $B=2.5$: `0.469 (Z) -> 0.554 (E8) -> 0.585 (BW16) -> 0.616 (Leech24)`.
+  - Adaptive 4-scale block $\beta$ $\Lambda_{24}$ operates within **`0.84–1.14 dB` of the Shannon bound** (vs. `1.77–2.02 dB` for $E_8$); $D=768$ MIPS `R10@10` at $B=2.5$: `0.469 (Z) -> 0.554 (E8) -> 0.585 (BW16) -> 0.616 (Leech24)`.
   - **Zen 5 AVX-512 (Ryzen 7 9800X3D):** `0` mismatches across 15,360 blocks; `HNV-BW16 D=768 B=3.5 = 526.5 ns` ST (`25.0×` vs. scalar; `116.1 ns` 8T), unrolled `NV-E8 = 255.9 ns` uncontended.
   - **CUDA `sm_89` (RTX 4070 Ti SUPER):** V3 `HNV-E8` (`3.438 ms` at $D=1536$, `1.97×` faster than `FP16-Dense`); V3 fused-dot `HNV-BW16 B=3.5 = 3.907 ms` (`1.17×` faster than `FP16-Dense`); V3 compact bit-packed `HNV-Leech24` achieves a **`4.73×` speedup** over V1 (`988 -> 208.9 ms`).
 
