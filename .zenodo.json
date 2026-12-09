@@ -1,0 +1,42 @@
+{
+  "title": "lattice-simd: Bare-Metal Exact-Integer Nested Voronoi (E8, BW16, Leech24), Alien-Silicon GFNI/lop3 Superoptimization, and SphereLUT Quantization Kernels with Lean 4.36.0 & Z3 Verification",
+  "description": "Flagship v1.0.0 systems and formal-verification repository uniting three bare-metal lattice quantization engines on Zen 5 AVX-512+GFNI+VBMI and NVIDIA sm_89 CUDA: (1) Exact-Integer Nested Voronoi (NV) and Half-Integer Nested Voronoi (HNV) quantization for E8, BW16, and the Leech lattice Lambda_24 via unified norm-2 similarity S_d and saturating u16 tropical semiring CVP (operating within 0.84 dB of the Shannon bound); (2) Evolutionary lop3/vpternlogd/GFNI superoptimization with Z3 unsat equivalence proofs achieving 30.2x Golay BDD, 23.7x Leech packing, 7-for-7 Pareto dominance with GFNI-2xGolay 1.00b, and 14.03 Bv/s sm_89 CUDA FastScan; and (3) Stage 4 bare-metal SphereLUT kernels alongside an honest Stage 2 LLM PTQ falsification audit (GO=0, PIVOT=9, KILL=82 across 1.5B-3B models). Backed by 56 standalone Init-only Lean 4.36.0 kernel theorems (0 sorryAx, 0 native_decide), 4 mandatory failing negative soundness gates, and a publication-grade arXiv LaTeX manuscript. Code is dual-licensed MIT OR Apache-2.0; proofs and benchmark tables are CC0-1.0; technical manuscript is CC-BY-4.0.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Endres, Jordan D."
+    }
+  ],
+  "keywords": [
+    "lattice quantization",
+    "Leech lattice",
+    "Barnes-Wall lattice",
+    "Golay code",
+    "AVX-512",
+    "GFNI",
+    "CUDA",
+    "superoptimization",
+    "Lean 4",
+    "Z3",
+    "vector search"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/lattice-simd",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/inSeas0n/Cone-RaBitQ",
+      "relation": "references",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

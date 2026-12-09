@@ -1,0 +1,28 @@
+[project]
+name = "lattice-simd"
+version = "1.0.0"
+description = "Bare-metal AVX-512, GFNI, VBMI, and CUDA sm_89 exact-integer lattice quantization (E8, BW16, Leech24), lop3/vpternlogd superoptimization, SphereLUT kernels, and 56 Lean 4.36.0 + Z3 formal certificates."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT OR Apache-2.0" }
+authors = [
+  { name = "Jordan D. Endres", email = "jdendres93@gmail.com" },
+]
+dependencies = [
+  "numpy>=1.26",
+  "z3-solver>=4.12",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

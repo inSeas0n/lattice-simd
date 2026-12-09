@@ -1,0 +1,24 @@
+name: Verify lattice-simd
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check LF line endings and whitespace
+        run: git diff --check
+      - uses: astral-sh/setup-uv@v4
+      - name: Sync dependencies
+        run: uv sync --group dev
+      - name: Lint with ruff
+        run: uv run ruff check verify_lattice_simd.py tests/
+      - name: Run Z3 equivalence, benchmark invariants, and SHA-256 verification
+        run: uv run python verify_lattice_simd.py --check-sha256
+      - name: Run pytest suite
+        run: uv run pytest tests/ -q

@@ -1,0 +1,111 @@
+{
+  "device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "arch": "sm_89",
+  "cubin_bytes": 152800,
+  "nvrtc_compile_ms": 1389.07,
+  "k1_slp_lop3_vs_naive": {
+    "H6_parity": {
+      "lop3_ops": 6,
+      "naive_xor2_ops": 18,
+      "lop3_ms": 0.1597,
+      "naive_ms": 0.2017,
+      "lop3_tcw_s": 26.887,
+      "naive_tcw_s": 21.291,
+      "speedup": 1.263
+    },
+    "G24_parity_PT": {
+      "lop3_ops": 21,
+      "naive_xor2_ops": 72,
+      "lop3_ms": 0.4198,
+      "naive_ms": 0.7291,
+      "lop3_tcw_s": 10.23,
+      "naive_tcw_s": 5.891,
+      "speedup": 1.737
+    },
+    "G24_syndrome": {
+      "lop3_ops": 28,
+      "naive_xor2_ops": 84,
+      "lop3_ms": 0.8182,
+      "naive_ms": 0.9185,
+      "lop3_tcw_s": 5.249,
+      "naive_tcw_s": 4.676,
+      "speedup": 1.123
+    }
+  },
+  "k2_bdd": {
+    "all_4096_syndromes_mismatches_lop3": 0,
+    "all_4096_syndromes_mismatches_smem_lut": 0,
+    "lop3_layer1_cse_hits": 115,
+    "lop3_probes_total_ops": 341,
+    "zero_lut_lop3_peak_gcw_s": 468.114,
+    "zero_lut_lop3_cold_gcw_s": 98.997,
+    "zero_lut_lop3_cold_gbs": 606.4,
+    "smem_lut_peak_gcw_s": 782.519,
+    "smem_lut_cold_gcw_s": 76.028,
+    "smem_lut_cold_gbs": 608.2
+  },
+  "k3_fastscan_1m_d768": {
+    "FP16-Dense": {
+      "bytes_per_vec": 1536,
+      "db_mib": 1536.0,
+      "cold_l2_ms": 2.5078,
+      "warm_l2_ms": 2.4945,
+      "cold_l2_bvecs_s": 0.418,
+      "warm_l2_bvecs_s": 0.42,
+      "cold_l2_gbs": 643.9,
+      "speedup_vs_fp16": 1.0,
+      "speedup_vs_rabitq1b": 0.08
+    },
+    "RaBitQ-1.0b": {
+      "bytes_per_vec": 96,
+      "db_mib": 96.0,
+      "cold_l2_ms": 0.2058,
+      "warm_l2_ms": 0.1706,
+      "cold_l2_bvecs_s": 5.095,
+      "warm_l2_bvecs_s": 6.146,
+      "cold_l2_gbs": 509.5,
+      "speedup_vs_fp16": 12.19,
+      "speedup_vs_rabitq1b": 1.0
+    },
+    "Golay-[24,8,8] 0.333b": {
+      "bytes_per_vec": 32,
+      "db_mib": 32.0,
+      "cold_l2_ms": 0.0748,
+      "warm_l2_ms": 0.0297,
+      "cold_l2_bvecs_s": 14.027,
+      "warm_l2_bvecs_s": 35.31,
+      "cold_l2_gbs": 505.0,
+      "speedup_vs_fp16": 33.53,
+      "speedup_vs_rabitq1b": 2.75
+    },
+    "Golay-G24 0.500b": {
+      "bytes_per_vec": 48,
+      "db_mib": 48.0,
+      "cold_l2_ms": 0.1157,
+      "warm_l2_ms": 0.0942,
+      "cold_l2_bvecs_s": 9.062,
+      "warm_l2_bvecs_s": 11.13,
+      "cold_l2_gbs": 471.2,
+      "speedup_vs_fp16": 21.68,
+      "speedup_vs_rabitq1b": 1.78
+    },
+    "2xGolay 1.000b": {
+      "bytes_per_vec": 96,
+      "db_mib": 96.0,
+      "cold_l2_ms": 0.2181,
+      "warm_l2_ms": 0.1843,
+      "cold_l2_bvecs_s": 4.808,
+      "warm_l2_bvecs_s": 5.689,
+      "cold_l2_gbs": 480.8,
+      "speedup_vs_fp16": 11.5,
+      "speedup_vs_rabitq1b": 0.94
+    }
+  },
+  "k3_parity_max_err": {
+    "fp16": 3.4570693969726562e-06,
+    "rabitq1b": 0.0,
+    "golay_g8": 0.0007282644510269165,
+    "golay_g24": 2.384185791015625e-06,
+    "golay_2xgolay": 1.9073486328125e-06
+  }
+}

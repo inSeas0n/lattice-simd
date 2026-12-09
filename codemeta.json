@@ -1,0 +1,42 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "lattice-simd",
+  "description": "Bare-metal AVX-512, GFNI, VBMI, and CUDA sm_89 exact-integer lattice quantization (E8, BW16, Leech24 via unified S_d), evolutionary lop3/vpternlogd/GFNI superoptimization with Z3 unsat equivalence, Stage 4 SphereLUT kernels, honest Stage 2 LLM PTQ audit, 56 standalone Lean 4.36.0 theorems + 4 negative gates, and arXiv LaTeX manuscript.",
+  "version": "1.0.0",
+  "datePublished": "2026-12-09",
+  "license": [
+    "https://spdx.org/licenses/MIT",
+    "https://spdx.org/licenses/Apache-2.0",
+    "https://spdx.org/licenses/CC0-1.0"
+  ],
+  "codeRepository": "https://github.com/inSeas0n/lattice-simd",
+  "url": "https://jordanendres.com",
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com",
+      "url": "https://jordanendres.com"
+    }
+  ],
+  "programmingLanguage": [
+    "C++20",
+    "CUDA",
+    "Python",
+    "Lean 4"
+  ],
+  "keywords": [
+    "lattice-quantization",
+    "leech-lattice",
+    "barnes-wall",
+    "golay-code",
+    "avx512",
+    "gfni",
+    "cuda",
+    "superoptimization",
+    "lean4",
+    "z3"
+  ]
+}

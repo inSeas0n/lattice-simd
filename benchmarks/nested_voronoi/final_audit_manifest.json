@@ -1,0 +1,161 @@
+{
+  "lean_checks": [
+    {
+      "file": "BW16LatticeProof.lean",
+      "rc": 0,
+      "expected_rc": 0,
+      "theorem_axiom_checks": 7,
+      "forbidden_axioms": [],
+      "status": "PASS"
+    },
+    {
+      "file": "BW16LatticeNeg.lean",
+      "rc": 1,
+      "expected_rc": 1,
+      "theorem_axiom_checks": 0,
+      "forbidden_axioms": [],
+      "status": "PASS"
+    },
+    {
+      "file": "Leech24LatticeProof.lean",
+      "rc": 0,
+      "expected_rc": 0,
+      "theorem_axiom_checks": 11,
+      "forbidden_axioms": [],
+      "status": "PASS"
+    },
+    {
+      "file": "Leech24LatticeNeg.lean",
+      "rc": 1,
+      "expected_rc": 1,
+      "theorem_axiom_checks": 0,
+      "forbidden_axioms": [],
+      "status": "PASS"
+    }
+  ],
+  "artifact_checks": {
+    "results/lattice_constants.json": {
+      "exists": true,
+      "bytes": 83272,
+      "entries": 3,
+      "status": "PASS"
+    },
+    "results/rate_distortion_and_recall.json": {
+      "exists": true,
+      "bytes": 5805,
+      "entries": 5,
+      "status": "PASS"
+    },
+    "results/cpu_avx512_results.json": {
+      "exists": true,
+      "bytes": 4454,
+      "entries": 22,
+      "status": "PASS"
+    },
+    "results/cpu_avx512_v3_results.json": {
+      "exists": true,
+      "bytes": 4467,
+      "entries": 22,
+      "status": "PASS"
+    },
+    "results/cuda_sm89_results.json": {
+      "exists": true,
+      "bytes": 4841,
+      "entries": 24,
+      "status": "PASS"
+    },
+    "results/cuda_sm89_v2_results.json": {
+      "exists": true,
+      "bytes": 4220,
+      "entries": 24,
+      "status": "PASS"
+    },
+    "results/cuda_sm89_v3_results.json": {
+      "exists": true,
+      "bytes": 4239,
+      "entries": 24,
+      "status": "PASS"
+    }
+  },
+  "invariants": {
+    "nsm_strict_order": {
+      "values": {
+        "Z": 0.083946,
+        "E8": 0.07173,
+        "BW16": 0.068075,
+        "Leech24": 0.065728
+      },
+      "status": "PASS"
+    },
+    "finite_rate_sqnr_order": {
+      "rates_checked": [
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0
+      ],
+      "status": "PASS"
+    },
+    "adaptive_shannon_gap_db": {
+      "gaps_by_lattice": {
+        "E8": [
+          1.77,
+          1.84,
+          1.94,
+          1.91,
+          2.02,
+          1.99
+        ],
+        "BW16": [
+          1.21,
+          1.37,
+          1.17,
+          1.37,
+          1.29,
+          1.37
+        ],
+        "Leech24": [
+          1.13,
+          0.84,
+          1.14,
+          0.95,
+          1.03,
+          1.06
+        ]
+      },
+      "status": "PASS"
+    },
+    "mips_768d_recall_order": {
+      "by_rate": {
+        "2.5": {
+          "Z": 0.4688,
+          "E8": 0.5539,
+          "BW16": 0.5852,
+          "Leech24": 0.6156
+        },
+        "3.0": {
+          "Z": 0.6422,
+          "E8": 0.6258,
+          "BW16": 0.6742,
+          "Leech24": 0.6828
+        }
+      },
+      "status": "PASS"
+    },
+    "cross_target_table_sync": {
+      "status": "PASS"
+    },
+    "native_artifacts_present": {
+      "files": [
+        "cpu/lattice_avx512_bench_v3.exe",
+        "cuda/run_lattice_sm89_bench_v3.exe",
+        "cuda/lattice_sm89_kernels_v3.cu",
+        "cpu/lattice_avx512_unrolled.hpp"
+      ],
+      "status": "PASS"
+    }
+  },
+  "overall": "PASS"
+}
