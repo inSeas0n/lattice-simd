@@ -13,9 +13,9 @@
   <a href="https://github.com/inSeas0n/lattice-simd/actions/workflows/verify.yml"><img src="https://img.shields.io/github/actions/workflow/status/inSeas0n/lattice-simd/verify.yml?branch=main&style=flat-square&label=CI" alt="Verify lattice-simd"></a>
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/Code-MIT_OR_Apache--2.0-3085ff?style=flat-square" alt="Code License: MIT OR Apache-2.0"></a><br>
   <a href="LICENSE-DATA-CC0"><img src="https://img.shields.io/badge/Data_%26_Proofs-CC0--1.0-30b89b?style=flat-square" alt="Data License: CC0-1.0"></a>
-  <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://img.shields.io/badge/Paper_%26_Docs-CC--BY--4.0-e5a000?style=flat-square" alt="Paper License: CC-BY-4.0"></a>
+  <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://img.shields.io/badge/Paper-CC--BY--4.0-e5a000?style=flat-square" alt="Paper License: CC-BY-4.0"></a>
   <a href="https://orcid.org/0009-0007-1081-324X"><img src="https://img.shields.io/badge/ORCID-0009--0007--1081--324X-a6ce39?style=flat-square&logo=orcid&logoColor=white" alt="ORCID"></a>
-  <a href="https://jordanendres.com/systems#lattice-simd"><img src="https://img.shields.io/badge/Pareto_Hub-jordanendres.com-7472fe?style=flat-square" alt="Pareto Hub"></a>
+  <a href="https://jordanendres.com/systems#lattice-simd"><img src="https://img.shields.io/badge/Pareto_Hub-lattice--simd-7472fe?style=flat-square" alt="Pareto Hub"></a>
   <a href="https://jordanendres.com/notes#lattice-llm"><img src="https://img.shields.io/badge/Stage_2_PTQ-GO%3D0_%7C_KILL%3D82-fc413f?style=flat-square" alt="Honest LLM PTQ Kill Audit"></a>
 </p>
 
