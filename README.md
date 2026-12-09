@@ -1,5 +1,7 @@
 # `lattice-simd` (`v1.0.0`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25025977.svg)](https://doi.org/10.5281/zenodo.25025977) · **Version `v1.0.1` DOI:** [`10.5281/zenodo.25025978`](https://doi.org/10.5281/zenodo.25025978) *(Concept: [`10.5281/zenodo.25025977`](https://doi.org/10.5281/zenodo.25025977))*
+
 > **Bare-metal AVX-512, GFNI, VBMI, and CUDA `sm_89` exact-integer lattice quantization ($E_8$, $BW_{16}$, Leech $\Lambda_{24}$), evolutionary `lop3`/`vpternlogd`/GFNI superoptimization, `SphereLUT` kernels, honest LLM PTQ audit, and 56 Lean 4.36.0 + Z3 formal certificates.**
 
 `lattice-simd` consolidates three bare-metal lattice-quantization and formal-verification systems into a single self-contained, reproducible flagship repository accompanied by a publication-grade arXiv manuscript (`paper/main.tex`).
