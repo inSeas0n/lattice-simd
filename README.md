@@ -1,10 +1,48 @@
-# `lattice-simd` (`v1.0.0`)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img alt="lattice-simd (v1.0.1): Zen 5 AVX-512+GFNI and CUDA sm_89 exact-integer lattice quantization with 56 Lean 4 + Z3 proofs" src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25025977.svg)](https://doi.org/10.5281/zenodo.25025977) · **Version `v1.0.1` DOI:** [`10.5281/zenodo.25025978`](https://doi.org/10.5281/zenodo.25025978) *(Concept: [`10.5281/zenodo.25025977`](https://doi.org/10.5281/zenodo.25025977))*
+<p align="center">
+  <a href="https://github.com/inSeas0n/lattice-simd/releases/tag/v1.0.1"><img src="https://img.shields.io/github/v/release/inSeas0n/lattice-simd?style=flat-square&color=3085ff&label=Release" alt="Release v1.0.1"></a>
+  <a href="https://doi.org/10.5281/zenodo.25025978"><img src="https://img.shields.io/badge/v1.0.1_DOI-10.5281%2Fzenodo.25025978-3085ff?style=flat-square" alt="v1.0.1 DOI"></a>
+  <a href="https://doi.org/10.5281/zenodo.25025977"><img src="https://img.shields.io/badge/Concept_DOI-10.5281%2Fzenodo.25025977-5c6370?style=flat-square" alt="Concept DOI"></a>
+  <a href="https://github.com/inSeas0n/lattice-simd/actions/workflows/verify.yml"><img src="https://img.shields.io/github/actions/workflow/status/inSeas0n/lattice-simd/verify.yml?branch=main&style=flat-square&label=CI" alt="Verify lattice-simd"></a>
+  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/Code-MIT_OR_Apache--2.0-3085ff?style=flat-square" alt="Code License: MIT OR Apache-2.0"></a>
+  <a href="LICENSE-DATA-CC0"><img src="https://img.shields.io/badge/Data_%26_Proofs-CC0--1.0-30b89b?style=flat-square" alt="Data License: CC0-1.0"></a>
+  <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://img.shields.io/badge/Paper_%26_Docs-CC--BY--4.0-e5a000?style=flat-square" alt="Paper License: CC-BY-4.0"></a>
+  <a href="https://orcid.org/0009-0007-1081-324X"><img src="https://img.shields.io/badge/ORCID-0009--0007--1081--324X-a6ce39?style=flat-square&logo=orcid&logoColor=white" alt="ORCID"></a>
+  <a href="https://jordanendres.com/systems#lattice-simd"><img src="https://img.shields.io/badge/Pareto_Hub-jordanendres.com-7472fe?style=flat-square" alt="Pareto Hub"></a>
+  <a href="https://jordanendres.com/notes#lattice-llm"><img src="https://img.shields.io/badge/Stage_2_PTQ-GO%3D0_%7C_KILL%3D82-fc413f?style=flat-square" alt="Honest LLM PTQ Kill Audit"></a>
+</p>
+
+# `lattice-simd` (`v1.0.1`)
+
+**Version `v1.0.1` DOI:** [`10.5281/zenodo.25025978`](https://doi.org/10.5281/zenodo.25025978) *(Concept: [`10.5281/zenodo.25025977`](https://doi.org/10.5281/zenodo.25025977))* · **Showcase:** [jordanendres.com/systems#lattice-simd](https://jordanendres.com/systems#lattice-simd) · **Honest PTQ Audit:** [jordanendres.com/notes#lattice-llm](https://jordanendres.com/notes#lattice-llm)
 
 > **Bare-metal AVX-512, GFNI, VBMI, and CUDA `sm_89` exact-integer lattice quantization ($E_8$, $BW_{16}$, Leech $\Lambda_{24}$), evolutionary `lop3`/`vpternlogd`/GFNI superoptimization, `SphereLUT` kernels, honest LLM PTQ audit, and 56 Lean 4.36.0 + Z3 formal certificates.**
 
 `lattice-simd` consolidates three bare-metal lattice-quantization and formal-verification systems into a single self-contained, reproducible flagship repository accompanied by a publication-grade arXiv manuscript (`paper/main.tex`).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/pareto-silicon-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/pareto-silicon-light.svg">
+    <img alt="Zen 5 AVX-512 GFNI Pareto frontier, CUDA sm_89 14.03 Bv/s FastScan, Z3 lop3 circuit compression, and honest Stage 2 PTQ scorecard" src="assets/pareto-silicon-light.svg" width="100%">
+  </picture>
+</p>
+
+### Headline Hardware & Verification Summary
+
+| Subsystem | Target Silicon | Key Result | Formal / Empirical Proof |
+| :--- | :--- | :--- | :--- |
+| **`GFNI-2xGolay 1.00b`** (`vpermb`) | Zen 5 AVX-512+GFNI | **`4.99 dB` SQNR · `0.953` R@10 · `1.33 ns/v` cold 8T** | **7-for-7 Pareto win** vs `E8Q-FS` & `RaBitQ` |
+| **Golay `BDD` & Leech Packing** | Zen 5 AVX-512+GFNI | **`0.236 ns/cw` (`30.2×`) · `8.31 ns/vec` (`23.7×`)** | **`0` errors over all $2^{24}$ words** + Lean 4 |
+| **1M×768d FastScan & `lop3` SLP** | NVIDIA `sm_89` CUDA | **`14.03 Bv/s` (`33.5×` FP16) · `3.0–3.6×` op reduction** | **Z3 `unsat` circuit equivalence** |
+| **Stage 4 `SphereLUT` + Stage 2 PTQ** | Zen 5 + `sm_89` | **`17.83 eq-TFLOPS` · `21.9×` `lm_head` pruner** | **Honest 91-run PTQ audit (`GO=0, PIVOT=9, KILL=82`)** |
 
 ## Three Consolidated Systems Pillars
 

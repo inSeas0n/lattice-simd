@@ -14,3 +14,4 @@
 *.yaml text eol=lf
 *.cff text eol=lf
 *.toml text eol=lf
+*.svg text eol=lf

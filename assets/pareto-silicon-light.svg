@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-labelledby="ls-chart-light-t ls-chart-light-d">
+  <title id="ls-chart-light-t">lattice-simd Pareto &amp; Alien Silicon Benchmarks</title>
+  <desc id="ls-chart-light-d">Zen 5 AVX-512 GFNI Pareto frontier showing 7-for-7 dominance of GFNI-2xGolay 1.00b, CUDA sm_89 14.03 Bv/s FastScan, Z3 lop3 compression, and honest Stage 2 PTQ scorecard.</desc>
+  <defs>
+    <linearGradient id="ls-chart-light-crown" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3085FF"/>
+      <stop offset="20%" stop-color="#81A2FD"/>
+      <stop offset="44%" stop-color="#FE53A0"/>
+      <stop offset="58%" stop-color="#FC413F"/>
+      <stop offset="76%" stop-color="#FDC701"/>
+      <stop offset="90%" stop-color="#01AD57"/>
+      <stop offset="100%" stop-color="#3CC5E9"/>
+    </linearGradient>
+    <clipPath id="ls-chart-light-card-clip">
+      <rect x="8" y="8" width="1184" height="364" rx="18"/>
+    </clipPath>
+    <radialGradient id="ls-chart-light-glow" cx="50%" cy="0%" r="72%">
+      <stop offset="0%" stop-color="#3085FF" stop-opacity="0.11"/>
+      <stop offset="65%" stop-color="#3085FF" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#3085FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="1184" height="364" rx="18" fill="#FFFFFF" stroke="#E3E7EE" stroke-width="1.2"/>
+  <g clip-path="url(#ls-chart-light-card-clip)">
+    <rect x="8" y="8" width="1184" height="364" fill="url(#ls-chart-light-glow)"/>
+    <rect x="8" y="8" width="1184" height="4" fill="url(#ls-chart-light-crown)"/>
+  </g>
+  <g transform="translate(38.0,36.0)">
+    <path d="M 0 -6.2 A 6.2 6.2 0 0 1 6.2 0" fill="none" stroke="#4285F4" stroke-width="2.6"/>
+    <path d="M 6.2 0 A 6.2 6.2 0 0 1 0 6.2" fill="none" stroke="#EA4335" stroke-width="2.6"/>
+    <path d="M 0 6.2 A 6.2 6.2 0 0 1 -6.2 0" fill="none" stroke="#FBBC04" stroke-width="2.6"/>
+    <path d="M -6.2 0 A 6.2 6.2 0 0 1 0 -6.2" fill="none" stroke="#34A853" stroke-width="2.6"/>
+    <circle cx="0" cy="0" r="2.9" fill="#FFFFFF"/>
+  </g>
+  <text x="53" y="40.5" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.2" font-weight="700" letter-spacing="0.9" fill="#1557C9">ZEN 5 AVX-512+GFNI PARETO DOMINANCE, CUDA sm_89 &amp; HONEST PTQ AUDIT</text>
+  <text x="1172" y="40.5" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6" fill="#5C6370">Source: gfni_subbit_fastscan_results.json · golay_lop3_sm89_results.json</text>
+  <rect x="28" y="66" width="594" height="286" rx="14" fill="#F3F5F8" stroke="#E3E7EE" stroke-width="1"/>
+  <text x="44" y="90" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#181A1D">Zen 5 Cold-8T Latency vs SQNR (D=768, Top-Left is Better)</text>
+  <text x="606" y="90" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" fill="#0A7740">7-for-7 Pareto Win</text>
+    <line x1="88" y1="281.3" x2="596" y2="281.3" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="80" y="284.8" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#5C6370">1.5 dB</text>
+    <line x1="88" y1="240.0" x2="596" y2="240.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="80" y="243.5" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#5C6370">2.5 dB</text>
+    <line x1="88" y1="198.7" x2="596" y2="198.7" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="80" y="202.2" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#5C6370">3.5 dB</text>
+    <line x1="88" y1="157.3" x2="596" y2="157.3" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="80" y="160.8" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#5C6370">4.5 dB</text>
+    <line x1="88" y1="116.0" x2="596" y2="116.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="80" y="119.5" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#5C6370">5.5 dB</text>
+    <line x1="106.1" y1="116" x2="106.1" y2="302" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="106.1" y="320.0" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#5C6370">0.4 ns</text>
+    <line x1="215.0" y1="116" x2="215.0" y2="302" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="215.0" y="320.0" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#5C6370">0.7 ns</text>
+    <line x1="323.9" y1="116" x2="323.9" y2="302" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="323.9" y="320.0" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#5C6370">1.0 ns</text>
+    <line x1="432.7" y1="116" x2="432.7" y2="302" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="432.7" y="320.0" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#5C6370">1.3 ns</text>
+    <line x1="541.6" y1="116" x2="541.6" y2="302" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="541.6" y="320.0" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#5C6370">1.6 ns</text>
+    <polyline points="135.6,280.6 199.8,239.6 222.9,137.2 444.0,137.2" fill="none" stroke="#01AD57" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.85"/>
+    <circle cx="135.6" cy="280.6" r="5.0" fill="#3085FF" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="145.6" y="284.6" text-anchor="start" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#1557C9">Golay 0.33b</text>
+    <circle cx="199.8" cy="239.6" r="5.0" fill="#3085FF" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="187.8" y="229.6" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#1557C9">G24 0.50b</text>
+    <circle cx="212.3" cy="252.3" r="5.0" fill="#5C6370" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="223.3" y="262.3" text-anchor="start" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#5C6370">CP-0.5b</text>
+    <circle cx="354.4" cy="195.4" r="5.0" fill="#7472FE" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="364.4" y="199.4" text-anchor="start" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#4D48D6">Leech 0.75b</text>
+    <circle cx="486.7" cy="161.4" r="5.0" fill="#FC413F" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="482.7" y="178.4" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#C21F36">RaBitQ 1.0b</text>
+    <circle cx="534.6" cy="139.5" r="5.0" fill="#E5A000" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="526.6" y="156.5" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="600" fill="#945200">E8Q-FS 1.0b</text>
+    <circle cx="444.0" cy="137.2" r="6.8" fill="#01AD57" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="434.0" y="126.2" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#0A7740">2xGolay 1.00b ★</text>
+    <circle cx="222.9" cy="137.2" r="5.0" fill="#01AD57" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="232.9" y="131.2" text-anchor="start" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#0A7740">2xGolay Prog</text>
+  <text x="342.0" y="338.0" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" fill="#5C6370">Cold 8-Thread Scan Latency (ns/vector · Lower is Faster)</text>
+  <rect x="642" y="66" width="530" height="126" rx="14" fill="#F3F5F8" stroke="#E3E7EE" stroke-width="1"/>
+  <text x="658" y="88" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#181A1D">CUDA sm_89 Cold-L2 FastScan (1M × 768d, Bv/s)</text>
+    <text x="760" y="111.0" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" fill="#3B4048">FP16-Dense</text>
+    <rect x="768" y="100.0" width="6.0" height="14" rx="4" fill="#5C6370"/>
+    <text x="782.0" y="111.0" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.0" font-weight="700" fill="#181A1D">0.42 Bv/s (1.0×)</text>
+    <text x="760" y="132.5" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" fill="#3B4048">RaBitQ 1.0b</text>
+    <rect x="768" y="121.5" width="66.2" height="14" rx="4" fill="#FC413F"/>
+    <text x="842.2" y="132.5" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.0" font-weight="700" fill="#181A1D">5.09 Bv/s (12.2×)</text>
+    <text x="760" y="154.0" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" fill="#3B4048">Golay-G24 0.5b</text>
+    <rect x="768" y="143.0" width="117.8" height="14" rx="4" fill="#3085FF"/>
+    <text x="893.8" y="154.0" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.0" font-weight="700" fill="#181A1D">9.06 Bv/s (21.7×)</text>
+    <text x="760" y="175.5" text-anchor="end" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" fill="#3B4048">Golay 0.333b</text>
+    <rect x="768" y="164.5" width="182.4" height="14" rx="4" fill="#01AD57"/>
+    <text x="958.4" y="175.5" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.0" font-weight="700" fill="#181A1D">14.03 Bv/s (33.5× FP16)</text>
+  <rect x="642" y="202" width="530" height="82" rx="14" fill="#F3F5F8" stroke="#E3E7EE" stroke-width="1"/>
+  <text x="658" y="224" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#181A1D">Z3-Verified lop3 / vpternlogd Circuit Compression</text>
+    <rect x="656" y="234" width="116" height="40" rx="8" fill="#FFFFFF" stroke="#C7C6FF" stroke-width="0.9"/>
+    <text x="714.0" y="249" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#181A1D">H6_parity</text>
+    <text x="714.0" y="265" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#4D48D6">18→6 (3.00×)</text>
+    <rect x="784" y="234" width="116" height="40" rx="8" fill="#FFFFFF" stroke="#C7C6FF" stroke-width="0.9"/>
+    <text x="842.0" y="249" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#181A1D">G24_parity_PT</text>
+    <text x="842.0" y="265" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#4D48D6">72→21 (3.43×)</text>
+    <rect x="912" y="234" width="116" height="40" rx="8" fill="#FFFFFF" stroke="#C7C6FF" stroke-width="0.9"/>
+    <text x="970.0" y="249" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#181A1D">G24_dual_P</text>
+    <text x="970.0" y="265" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#4D48D6">72→20 (3.60×)</text>
+    <rect x="1040" y="234" width="116" height="40" rx="8" fill="#FFFFFF" stroke="#C7C6FF" stroke-width="0.9"/>
+    <text x="1098.0" y="249" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#181A1D">G24_syndrome</text>
+    <text x="1098.0" y="265" text-anchor="middle" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#4D48D6">84→28 (3.00×)</text>
+  <rect x="642" y="294" width="530" height="58" rx="14" fill="#FFF0F3" stroke="#FFBCCB" stroke-width="1.2"/>
+  <text x="658" y="316" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="700" fill="#C21F36">Honest Stage 2 LLM PTQ Falsification Scorecard (91 Runs)</text>
+  <text x="658" y="336" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.2" font-weight="700" fill="#181A1D">GO = 0   ·   PIVOT = 9   ·   KILL = 82   (Archived Verbatim)</text>
+</svg>

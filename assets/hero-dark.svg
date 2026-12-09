@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" width="1200" height="240" role="img" aria-labelledby="ls-hero-dark-t ls-hero-dark-d">
+  <title id="ls-hero-dark-t">lattice-simd</title>
+  <desc id="ls-hero-dark-d">Exact-Integer Nested Voronoi (E8, BW16, Λ24) · GFNI/lop3 Superoptimization · SphereLUT &amp; PTQ Audit</desc>
+  <defs>
+    <linearGradient id="ls-hero-dark-crown" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4C96FF"/>
+      <stop offset="20%" stop-color="#A8A7FF"/>
+      <stop offset="44%" stop-color="#FF62A1"/>
+      <stop offset="58%" stop-color="#FF595E"/>
+      <stop offset="76%" stop-color="#FFD22E"/>
+      <stop offset="90%" stop-color="#1CD173"/>
+      <stop offset="100%" stop-color="#79C7FF"/>
+    </linearGradient>
+    <clipPath id="ls-hero-dark-card-clip">
+      <rect x="8" y="8" width="1184" height="224" rx="18"/>
+    </clipPath>
+    <radialGradient id="ls-hero-dark-glow" cx="50%" cy="0%" r="72%">
+      <stop offset="0%" stop-color="#4C96FF" stop-opacity="0.16"/>
+      <stop offset="65%" stop-color="#4C96FF" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#4C96FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ls-hero-dark-emb-bg" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#17243D"/>
+      <stop offset="58%" stop-color="#0D1422"/>
+      <stop offset="100%" stop-color="#070A12"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="1184" height="224" rx="18" fill="#141619" stroke="#2C313C" stroke-width="1.2"/>
+  <g clip-path="url(#ls-hero-dark-card-clip)">
+    <rect x="8" y="8" width="1184" height="224" fill="url(#ls-hero-dark-glow)"/>
+    <rect x="8" y="8" width="1184" height="4" fill="url(#ls-hero-dark-crown)"/>
+  </g>
+  <g>
+    <circle cx="104.0" cy="122.0" r="68.0" fill="url(#ls-hero-dark-emb-bg)" stroke="#2E4E80" stroke-width="2.5"/>
+    <rect x="60.9" y="91.2" width="86.2" height="61.7" rx="9" fill="#0B101C" stroke="#4C96FF" stroke-width="1.6"/>
+    <line x1="76.8" y1="84.2" x2="76.8" y2="93.2" stroke="#79C7FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="76.8" y1="150.8" x2="76.8" y2="159.8" stroke="#6FE8B0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="90.4" y1="84.2" x2="90.4" y2="93.2" stroke="#79C7FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="90.4" y1="150.8" x2="90.4" y2="159.8" stroke="#6FE8B0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="104.0" y1="84.2" x2="104.0" y2="93.2" stroke="#79C7FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="104.0" y1="150.8" x2="104.0" y2="159.8" stroke="#6FE8B0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="117.6" y1="84.2" x2="117.6" y2="93.2" stroke="#79C7FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="117.6" y1="150.8" x2="117.6" y2="159.8" stroke="#6FE8B0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="131.2" y1="84.2" x2="131.2" y2="93.2" stroke="#79C7FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="131.2" y1="150.8" x2="131.2" y2="159.8" stroke="#6FE8B0" stroke-width="2" stroke-linecap="round"/>
+    <rect x="67.9" y="98.2" width="8.7" height="8.9" rx="3.5" fill="#4C96FF" opacity="0.92"/>
+    <rect x="80.6" y="98.2" width="8.7" height="8.9" rx="3.5" fill="#4C96FF" opacity="0.92"/>
+    <rect x="93.3" y="98.2" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="106.0" y="98.2" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="118.7" y="98.2" width="8.7" height="8.9" rx="3.5" fill="#8D8BFF" opacity="0.92"/>
+    <rect x="131.4" y="98.2" width="8.7" height="8.9" rx="3.5" fill="#FFD22E" opacity="0.92"/>
+    <rect x="67.9" y="111.1" width="8.7" height="8.9" rx="3.5" fill="#4C96FF" opacity="0.92"/>
+    <rect x="80.6" y="111.1" width="8.7" height="8.9" rx="3.5" fill="#1CD173" opacity="0.92"/>
+    <rect x="93.3" y="111.1" width="8.7" height="8.9" rx="3.5" fill="#1CD173" opacity="0.92"/>
+    <rect x="106.0" y="111.1" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="118.7" y="111.1" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="131.4" y="111.1" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="67.9" y="124.0" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="80.6" y="124.0" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="93.3" y="124.0" width="8.7" height="8.9" rx="3.5" fill="#1CD173" opacity="0.92"/>
+    <rect x="106.0" y="124.0" width="8.7" height="8.9" rx="3.5" fill="#FFD22E" opacity="0.92"/>
+    <rect x="118.7" y="124.0" width="8.7" height="8.9" rx="3.5" fill="#FFD22E" opacity="0.92"/>
+    <rect x="131.4" y="124.0" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="67.9" y="136.9" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="80.6" y="136.9" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="93.3" y="136.9" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="106.0" y="136.9" width="8.7" height="8.9" rx="3.5" fill="#8D8BFF" opacity="0.92"/>
+    <rect x="118.7" y="136.9" width="8.7" height="8.9" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="131.4" y="136.9" width="8.7" height="8.9" rx="3.5" fill="#FF595E" opacity="0.92"/>
+  </g>
+  <g transform="translate(214.0,42.0)">
+    <path d="M 0 -6.5 A 6.5 6.5 0 0 1 6.5 0" fill="none" stroke="#4285F4" stroke-width="2.7"/>
+    <path d="M 6.5 0 A 6.5 6.5 0 0 1 0 6.5" fill="none" stroke="#EA4335" stroke-width="2.7"/>
+    <path d="M 0 6.5 A 6.5 6.5 0 0 1 -6.5 0" fill="none" stroke="#FBBC04" stroke-width="2.7"/>
+    <path d="M -6.5 0 A 6.5 6.5 0 0 1 0 -6.5" fill="none" stroke="#34A853" stroke-width="2.7"/>
+    <circle cx="0" cy="0" r="3.0" fill="#141619"/>
+  </g>
+  <text x="230" y="46.5" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.2" font-weight="700" letter-spacing="0.95" fill="#8EBCFF">ZEN 5 AVX-512+GFNI+VBMI &amp; CUDA sm_89 · MIT OR APACHE-2.0 · v1.0.1</text>
+  <text x="204" y="88" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.5" fill="#F0F2F5">lattice-simd</text>
+  <text x="204" y="116" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#C7CDD6">Exact-Integer Nested Voronoi (E<tspan baseline-shift="sub" font-size="72%">8</tspan>, BW<tspan baseline-shift="sub" font-size="72%">16</tspan>, Λ<tspan baseline-shift="sub" font-size="72%">24</tspan>) · GFNI/lop3 Superoptimization · SphereLUT &amp; PTQ Audit</text>
+  <g transform="translate(204.0,152.0)">
+    <rect x="0" y="0" width="232.0" height="56.0" rx="12" fill="#1A1C20" stroke="#2C313C" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="56.0" rx="2" fill="#1CD173" opacity="0.9"/>
+    <circle cx="17" cy="19" r="4" fill="#1CD173"/>
+    <text x="28" y="23.5" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#F0F2F5">7-for-7 Pareto Win</text>
+    <text x="14" y="42" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.2" fill="#6FE8B0">GFNI-2xGolay 1.00b vs E8Q</text>
+    <rect x="0" y="0" width="232.0" height="56.0" rx="12" fill="none" stroke="#245E46" stroke-width="0.6" opacity="0.55"/>
+  </g>
+  <g transform="translate(450.0,152.0)">
+    <rect x="0" y="0" width="232.0" height="56.0" rx="12" fill="#1A1C20" stroke="#2C313C" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="56.0" rx="2" fill="#4C96FF" opacity="0.9"/>
+    <circle cx="17" cy="19" r="4" fill="#4C96FF"/>
+    <text x="28" y="23.5" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#F0F2F5">14.03 Bv/s sm_89</text>
+    <text x="14" y="42" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.2" fill="#8EBCFF">33.5× vs FP16 · 2.75× RaBitQ</text>
+    <rect x="0" y="0" width="232.0" height="56.0" rx="12" fill="none" stroke="#2E4E80" stroke-width="0.6" opacity="0.55"/>
+  </g>
+  <g transform="translate(696.0,152.0)">
+    <rect x="0" y="0" width="232.0" height="56.0" rx="12" fill="#1A1C20" stroke="#2C313C" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="56.0" rx="2" fill="#FFD22E" opacity="0.9"/>
+    <circle cx="17" cy="19" r="4" fill="#FFD22E"/>
+    <text x="28" y="23.5" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#F0F2F5">30.2× Golay BDD</text>
+    <text x="14" y="42" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.2" fill="#FFE074">0.236 ns/cw · 0 / 2<tspan baseline-shift="super" font-size="72%">24</tspan> err</text>
+    <rect x="0" y="0" width="232.0" height="56.0" rx="12" fill="none" stroke="#6B561B" stroke-width="0.6" opacity="0.55"/>
+  </g>
+  <g transform="translate(942.0,152.0)">
+    <rect x="0" y="0" width="232.0" height="56.0" rx="12" fill="#1A1C20" stroke="#2C313C" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="56.0" rx="2" fill="#8D8BFF" opacity="0.9"/>
+    <circle cx="17" cy="19" r="4" fill="#8D8BFF"/>
+    <text x="28" y="23.5" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#F0F2F5">56 Lean 4 + Z3</text>
+    <text x="14" y="42" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.2" fill="#BCB9FF">4 neg gates · Honest PTQ Kill</text>
+    <rect x="0" y="0" width="232.0" height="56.0" rx="12" fill="none" stroke="#424087" stroke-width="0.6" opacity="0.55"/>
+  </g>
+</svg>
