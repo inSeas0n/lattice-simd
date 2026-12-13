@@ -73,6 +73,7 @@
 ### Pillar 3 — Stage 4 Bare-Metal `SphereLUT` Kernels & Honest Stage 2 LLM PTQ Audit (`spherelut/`, `docs/lattice_llm_ptq_audit.md`)
 - Bare-metal Zen 5 AVX-512 `VPERMI2B`/`VPERMB` and `sm_89` CUDA `SphereLUT` kernels achieve `0 ULP` scalar/AVX-512 parity, `17.83 eq-TFLOPS` on L3-resident 1B 0.5-bit weights (`3,631 est tok/s`), `6.96×` (`2.0b`) to `20.80×` (`0.5b`) speedups over FP16 on `sm_89` GEMV, and `0.0327 ms` (`21.9×` speedup) on 152K-vocab `Qwen2.5-1.5B` MIPS `lm_head` pruning.
 - **Honest Stage 2 PTQ Falsification:** Full 91-run multi-model PTQ scorecard (`GO = 0, PIVOT = 9, KILL = 82`) is archived verbatim in `docs/lattice_llm_ptq_audit.md` and `benchmarks/spherelut/stage2_ptq_scorecard.md`.
+- **Stage 5 QAT & Standalone Runtime Follow-Up:** Guided by our Lean 4 NSR/KKT theorems, the full end-to-end Paley-I/Cayley + Block-LDLQ + Sparse-Logit Group STE QAT breakthrough and standalone zero-Python C++20 `CUDA sm_89` / `AVX-512` runtime ship in **[`inSeas0n/SphereLUT`](https://github.com/inSeas0n/SphereLUT)** (`v1.0.0`, DOI [`10.5281/zenodo.25168961`](https://doi.org/10.5281/zenodo.25168961), interactive explorer at [jordanendres.com/spherelut](https://jordanendres.com/spherelut)).
 
 ## Formal Verification Summary (56 Lean 4.36.0 Theorems + 4 Negative Gates + Z3 `unsat`)
 
