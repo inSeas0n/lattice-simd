@@ -114,6 +114,8 @@ uv run python verify_lattice_simd.py --check-lean
 
 *AI Assistance Disclosure:* This work made use of **Gemini 4 Neon xHigh** AI assistance for AVX-512/GFNI/CUDA kernel engineering, superoptimizer scripting, Lean 4 and Z3 proof authoring, and manuscript drafting. All mathematical statements, formal Lean 4.36.0 kernel proofs, Z3 `unsat` equivalence checks, bare-metal benchmarks, and honest falsification audits were independently verified by the author.
 
+*Affiliation Disclaimer:* This work is independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, or Alphabet Inc. Any references to Gemini or Google products denote third-party tools used or evaluated; all trademarks belong to their respective owners.
+
 ## Licensing
 
 - **Source Code** (`nested_voronoi/`, `alien_silicon/`, `spherelut/`, `verify_lattice_simd.py`, `tests/`): Dual-licensed under **`MIT OR Apache-2.0`** — see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
