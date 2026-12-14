@@ -31,7 +31,8 @@
 \author{%
   \textbf{Jordan D. Endres}\\
   Independent Researcher \quad|\quad ORCID: \href{https://orcid.org/0009-0007-1081-324X}{\texttt{0009-0007-1081-324X}}\\
-  \texttt{\href{mailto:jdendres93@gmail.com}{jdendres93@gmail.com}} \quad|\quad \texttt{\href{https://github.com/inSeas0n/lattice-simd}{github.com/inSeas0n/lattice-simd}} \quad|\quad DOI: \href{https://doi.org/10.5281/zenodo.25025978}{\texttt{10.5281/zenodo.25025978}}%
+  \texttt{\href{mailto:jdendres93@gmail.com}{jdendres93@gmail.com}} \quad|\quad \texttt{\href{https://github.com/inSeas0n/lattice-simd}{github.com/inSeas0n/lattice-simd}}\\
+  DOI: \href{https://doi.org/10.5281/zenodo.25025978}{\texttt{10.5281/zenodo.25025978}}%
 }
 \date{Technical Report (v1.0.1) --- December 2026}
 
@@ -86,6 +87,7 @@ Table~\ref{tab:nv-rd} summarizes our verified rate-distortion and downstream $D{
 \label{tab:nv-rd}
 \footnotesize
 \setlength{\tabcolsep}{4.0pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Lattice & Granular $G(\Lambda)$ & Gain vs.\ $\Z$ & Gap to Shannon & MIPS R10@10 \\
@@ -95,7 +97,8 @@ $\En$ (8D) & 0.071730 & +0.651\,dB & 1.77--2.02\,dB & 0.5539 \\
 $\BW$ (16D) & 0.068075 & +0.878\,dB & 1.17--1.37\,dB & 0.5852 \\
 $\LambdaL$ (24D) & \textbf{0.065728} & \textbf{+1.031\,dB} & \textbf{0.84--1.14\,dB} & \textbf{0.6156} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 On bare-metal \textbf{AMD Ryzen 7 9800X3D} (\texttt{AVX-512}), our 32-vector vertical codec passes with 0 bit mismatches and 100\% exact HNF roundtrip across 15,360 blocks ($B \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$): quiescent \texttt{HNV-BW16} ($D{=}768, B{=}3.5$) runs in $526.5$\,ns single-threaded ($25.0\times$ vs.\ scalar; $44.4\times$ at $D{=}1536$) and $116.1$\,ns across 8 threads, while unrolled \texttt{NV-E8} achieves $255.9$\,ns uncontended. On \textbf{NVIDIA RTX 4070 Ti SUPER} (\texttt{sm\_89}, zero bit mismatches on $\En$/$\BW$ and 0 suboptimal CVP errors on $\LambdaL$), V3 \texttt{HNV-E8} reaches $3.438$\,ms at $D{=}1536$ ($1.97\times$ faster than \texttt{FP16-Dense}), fused-dot \texttt{HNV-BW16} ($B{=}3.5$) reaches $3.907$\,ms ($1.17\times$ vs.\ FP16), and compact bit-packed V3 \texttt{HNV-Leech24} achieves a $4.73\times$ speedup over V1 ($988 \to 208.9$\,ms at $D{=}768$).
