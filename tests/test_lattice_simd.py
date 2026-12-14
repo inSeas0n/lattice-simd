@@ -28,7 +28,15 @@ def test_paper_latex_citations_and_structure() -> None:
     bib = (paper_dir / "references.bib").read_text(encoding="utf-8")
     assert tex.count(r"\begin{document}") == 1
     assert tex.count(r"\end{document}") == 1
-    assert r"\usepackage{xcolor}" in tex, "xcolor required for hyperref color mixing"
+    if re.search(r"\\usepackage(?:\[[^\]]*\])?\{jdendres-report\}", tex):
+        sty_path = paper_dir / "jdendres-report.sty"
+        assert sty_path.is_file(), "jdendres-report.sty required when loaded by main.tex"
+        sty = sty_path.read_text(encoding="utf-8")
+        assert re.search(r"\\RequirePackage(?:\[[^\]]*\])?\{xcolor\}", sty), (
+            "xcolor required in jdendres-report.sty for hyperref/palette colors"
+        )
+    else:
+        assert re.search(r"\\usepackage(?:\[[^\]]*\])?\{xcolor\}", tex), "xcolor required for hyperref color mixing"
     assert r"\newcommand{\E}{\mathbb{E}}" in tex, r"\E macro must be defined"
     assert "**" not in tex, "Markdown bold syntax found in LaTeX source"
     assert not re.search(r"`[^`'\n]+`", tex), "Markdown inline backticks found in LaTeX source"
