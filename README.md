@@ -47,7 +47,7 @@
 ## Three Consolidated Systems Pillars
 
 ### Pillar 1 — Exact-Integer Nested Voronoi (`NV`) & Half-Integer Nested Voronoi (`HNV`) for $E_8, BW_{16}, \Lambda_{24}$ (`nested_voronoi/`)
-- **Unified Norm-2 Gaussian Similarity $S_d$:** All three optimal lattices ($d \in \{8, 16, 24\}$) close under $S_d = I_{d/2} \otimes \bigl(\begin{smallmatrix} 1 & 1 \\ -1 & 1 \end{smallmatrix}\bigr)$ ($S_d^\top S_d = 2 I_d$, index $2^{d/2}$), enabling exact half-integer bitrates $B \in \{1.5, 2.5, 3.5, 4.5\}$ alongside integer rates $B \in \{2.0, 3.0, 4.0\}$ using pure shift-and-add integer arithmetic and exact Hermite Normal Form (HNF) coset bijections.
+- **Unified Norm-2 Gaussian Similarity $S_d$:** All three optimal lattices ($`d \in \{8, 16, 24\}`$) close under $`S_d = I_{d/2} \otimes \bigl(\begin{smallmatrix} 1 & 1 \\ -1 & 1 \end{smallmatrix}\bigr)`$ ($S_d^\top S_d = 2 I_d$, index $2^{d/2}$), enabling exact half-integer bitrates $`B \in \{1.5, 2.5, 3.5, 4.5\}`$ alongside integer rates $`B \in \{2.0, 3.0, 4.0\}`$ using pure shift-and-add integer arithmetic and exact Hermite Normal Form (HNF) coset bijections.
 - **Saturating Unsigned 16-Bit Tropical Semiring Exact CVP:** Because $\Lambda_{24}$ coordinates share uniform parity (`leech24_pair_sum_diff_even`) and scaled covering radius squared stays $\le 16384$ up to $B = 5.0$, the 4-state MOG Hexacode trellis executes branchlessly in `([0, 65535], min, _mm512_adds_epu16)` inside Zen 5 L1D (`~24 KiB`).
 - **Rate-Distortion & Bare-Metal Silicon:**
   - Granular NSM strict hierarchy: $Z = 0.083946 > E_8 = 0.071730 > BW_{16} = 0.068075 > \Lambda_{24} = 0.065728$.
