@@ -1,0 +1,29 @@
+# lattice-simd (v1.0.1) — Machine Discovery Card (llms.txt)
+# Author: Jordan D. Endres (ORCID: https://orcid.org/0009-0007-1081-324X) | Hub: https://github.com/inSeas0n
+# Repo: https://github.com/inSeas0n/lattice-simd | Showcase: https://jordanendres.com/systems#lattice-simd
+# Version DOI: https://doi.org/10.5281/zenodo.25025978 | Concept DOI: https://doi.org/10.5281/zenodo.25025977
+# Pillar: Pillar II (Bare-Metal SIMD/CUDA, LLM Runtime & Neural Packing) | Licenses: MIT OR Apache-2.0, CC0-1.0, CC-BY-4.0
+# Epistemic Tiers: LEAN_KERNEL, Z3_SMT, EMPIRICAL_BENCH
+# Affiliation Disclaimer: Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC or Google DeepMind.
+
+## Summary
+- Pitch: Bare-metal AVX-512+GFNI & sm_89 CUDA lattice codecs (E8/BW16/Leech24) + Z3/Lean proofs
+- Verified Headline: 14.03 Bv/s sm_89 · 30.2x Golay · 56 Lean
+- External Status: 56 Lean 4.36.0 + 4 neg gates + Z3-unsat & arXiv paper
+
+## Commands
+- Primary Verify: `uv run python verify_lattice_simd.py --check-sha256 --check-lean && uv run pytest tests/ -q`
+- Lean Kernel Check (leanprover/lean4:v4.36.0): `uv run python verify_lattice_simd.py --check-lean`
+
+## Key Paths
+- `verify_lattice_simd.py`
+- `docs/lattice_llm_ptq_audit.md`
+- `lean/`
+- `paper/main.tex`
+- `SHA256SUMS.txt`
+- Preprint PDF (6 pp): https://jordanendres.com/papers/lattice-simd.pdf
+
+## Constellation Links
+- Fleet Router: https://raw.githubusercontent.com/inSeas0n/inSeas0n/main/llms.txt
+- Fleet Graph JSON: https://raw.githubusercontent.com/inSeas0n/inSeas0n/main/catalog.json
+- Related Repos: https://github.com/inSeas0n/lattice-quantizer-records, https://github.com/inSeas0n/Cone-RaBitQ, https://github.com/inSeas0n/SphereLUT
