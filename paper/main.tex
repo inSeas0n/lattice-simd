@@ -1,6 +1,16 @@
-\documentclass[10pt,letterpaper]{article}
+\documentclass[9pt,letterpaper]{article}
 
-\usepackage{jdendres-report}
+\usepackage[nature]{jdendres-report}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\hypersetup{
+  pdftitle={lattice-simd: Bare-Metal Exact-Integer Nested Voronoi (E8, BW16, Leech24), Evolutionary GFNI/lop3 Superoptimization, and Closed-Loop Spherical Quantization with Lean 4 and Z3 Verification},
+  pdfauthor={Jordan D. Endres}
+}
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\Z}{\mathbb{Z}}
@@ -12,31 +22,28 @@
 \newcommand{\norm}[1]{\|#1\|}
 \newcommand{\lsimd}{\texttt{lattice-simd}}
 
-\jdCategory{SYSTEMS, SIMD \& FORMAL VERIFICATION REPORT}
+\jdCategory{SYSTEMS, BARE-METAL SIMD \& FORMAL VERIFICATION}
 \jdVersion{v1.0.1}
 \jdDate{December 2026}
+\jdVerify{56 Init-Only Lean~4.36.0 Thms (+4 Neg) $\cdot$ Z3 \texttt{unsat}}
+\jdLicense{MIT / Apache-2.0 / CC0 / CC-BY-4.0}
+\jdMetric{14.03 Bv/s CUDA ($33.5\times$) $\cdot$ 30.2$\times$ Golay BDD}
 \jdRunningTitle{lattice-simd: Bare-Metal Nested Voronoi, GFNI/lop3 Superoptimization \& Spherical Quantization}
 \jdTitle{\texttt{lattice-simd}: Bare-Metal Exact-Integer Nested Voronoi ($\En, \BW, \LambdaL$), Evolutionary GFNI/\texttt{lop3} Superoptimization, and Closed-Loop Spherical Quantization with Lean~4 \& Z3 Verification}
 \jdRepo{https://github.com/inSeas0n/lattice-simd}{github.com/inSeas0n/lattice-simd}
 \jdDoi{https://doi.org/10.5281/zenodo.25025978}{10.5281/zenodo.25025978}
 \jdWeb{https://jordanendres.com/papers/lattice-simd}{jordanendres.com/papers/lattice-simd}
+\jdSummary{High-dimensional optimal lattices---Gosset $\En$, Barnes--Wall $\BW$, and the 24-dimensional Leech lattice $\LambdaL$---approach the Zador--Shannon rate-distortion frontier, yet production vector-search and neural-inference engines default to scalar or 8D quantizers due to decoding complexity and branching. Here we present \lsimd{}, a bare-metal SIMD and formal-verification framework spanning AMD Zen~5 (\texttt{AVX-512+GFNI+VBMI}) and NVIDIA Ada Lovelace (\texttt{sm\_89}) across three pillars. First, exact-integer Nested Voronoi (\texttt{NV}) and Half-Integer (\texttt{HNV}) codecs unify $\En$, $\BW$, and $\LambdaL$ under the norm-2 similarity $S_d$, combining Leech parity-halving with a branchless saturating \texttt{uint16} tropical MOG Hexacode trellis to reach within $0.84$--$1.14$\,dB of Shannon. Second, an evolutionary SMT-certified superoptimizer compiles Golay $G_{24}$ and Hexacode $H_6$ maps into Z3-\texttt{unsat}-proved \texttt{lop3.b32}/\texttt{vpternlogd} and \texttt{vgf2p8affineqb} schedules ($3.0\times$--$3.6\times$ fewer ops), achieving $30.2\times$ faster Golay BDD ($0.236$\,ns/cw), $23.7\times$ faster $\LambdaL$ packing, 7-for-7 \texttt{GFNI-2xGolay 1.00b} Pareto dominance, and $14.03$\,Bv/s cold-L2 CUDA FastScan ($33.5\times$ FP16). Third, closed-loop \texttt{SphereScan} ANN and Stage~4 \texttt{SphereLUT} kernels pair with an honest 91-run LLM PTQ falsification (\texttt{GO=0, PIVOT=9, KILL=82}) and $56$ pure \texttt{Init}-only Lean~4.36.0 theorems ($0$~\texttt{sorryAx}, $+4$ failing negative gates).}
 
 \begin{document}
 \jdMakeTitle
 
-\begin{jdabstract}
-High-dimensional optimal lattices---the Gosset lattice $\En$, the Barnes--Wall lattice $\BW$, and the 24-dimensional Leech lattice $\LambdaL$---approach the Zador--Shannon rate-distortion frontier, yet practical vector-search and neural-inference engines overwhelmingly default to scalar or 8-dimensional quantizers due to decoding complexity, irregular metadata overhead, and floating-point branching. We present \lsimd{}, a bare-metal SIMD and formal-verification framework spanning AMD Zen~5 (\texttt{AVX-512} + \texttt{GFNI} + \texttt{VBMI}) and NVIDIA Ada Lovelace (\texttt{sm\_89} CUDA) across three integrated pillars:
-(i)~\textbf{Exact-Integer Nested Voronoi (\texttt{NV}) and Half-Integer Nested Voronoi (\texttt{HNV}) codecs} for $\En$, $\BW$, and $\LambdaL$ unified under the norm-2 Gaussian similarity $S_d = I_{d/2} \otimes \bigl(\begin{smallmatrix}1 & 1 \\ -1 & 1\end{smallmatrix}\bigr)$, exploiting Leech parity-halving and a branchless saturating \texttt{uint16} tropical-semiring MOG Hexacode trellis to operate within $0.84$--$1.14$\,dB of the Shannon bound;
-(ii)~\textbf{Alien-Silicon Evolutionary Superoptimization} compiling extended binary Golay $G_{24}$ and Hexacode $H_6$ linear maps into Z3-\texttt{unsat}-verified ternary logic (\texttt{lop3.b32}/\texttt{vpternlogd}) and \texttt{vgf2p8affineqb} GFNI schedules ($3.0\times$--$3.6\times$ fewer ops than naive XOR2), achieving $30.2\times$ faster Golay bounded-distance decoding ($0.236$\,ns/cw), $23.7\times$ faster $\LambdaL$ packing ($8.31$\,ns/vec), 7-for-7 Pareto dominance with \texttt{GFNI-2xGolay 1.00b} over both \texttt{RaBitQ-1.0b} and \texttt{E8Q-FS}, and \textbf{14.03\,Bv/s} cold-L2 CUDA FastScan ($33.5\times$ faster than FP16); and
-(iii)~\textbf{Closed-Loop \texttt{SphereScan} ANN \& Stage~4 \texttt{SphereLUT} Kernels} paired with an \textbf{honest Stage~2 LLM PTQ falsification audit} (\texttt{GO=0, PIVOT=9, KILL=82} across 91 runs on 1.5B--3B LLMs).
-All 56 core algebraic, trellis, Golay/GFNI, and rescaling theorems are machine-checked in standalone \texttt{Init}-only Lean~4.36.0 (\texttt{0 sorryAx}, \texttt{0 native\_decide}) alongside 4 mandatory failing negative soundness gates and Z3 \texttt{unsat} bit-vector equivalence proofs.
-\end{jdabstract}
-
-\jdkpistrip
-  {14.03 Bv/s}{RTX sm\_89 Cold-L2 (33.5$\times$ FP16)}
-  {30.2$\times$ / 23.7$\times$}{Golay BDD \& Leech24 GFNI}
-  {56 Lean 4}{Init-only \textperiodcentered\ 0 sorryAx \textperiodcentered\ +4 neg}
-  {91 LLM Audits}{Honest PTQ: GO=0 / PIVOT=9}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_lattice_simd_hybrid.pdf}
+  \jdcaptiontwo{Bare-metal exact-integer lattice architecture, Zen~5 GFNI FastScan Pareto dominance, and \texttt{sm\_89} CUDA throughput.}{\textbf{a}, Nano Banana~3 architectural render of brushed-aluminum SIMD lanes carrying hexagonal lattice tokens through a central optical \texttt{GFNI}/\texttt{lop3} prism, flowing left-to-right into the three \lsimd{} pillars (exact-integer \texttt{NV}/\texttt{HNV} with \texttt{uint16} tropical MOG trellis, Z3-\texttt{unsat} \texttt{GFNI}/\texttt{lop3} superoptimization, and \texttt{SphereScan}/\texttt{SphereLUT} kernels with honest PTQ audit). \textbf{b}, Zen~5 \texttt{AVX-512+GFNI+VBMI} $D=768$ FastScan Pareto frontier (cold 8T latency vs.\ SQNR dB; Table~\ref{tab:gfni-pareto}), where \texttt{GFNI} codes strictly dominate \texttt{CP-0.5b}, \texttt{RaBitQ-1.0b}, and \texttt{E8Q-FS}. \textbf{c}, RTX~4070~Ti~SUPER (\texttt{sm\_89}) cold-L2 $1\text{M}\times 768\text{d}$ FastScan throughput (Bv/s), reaching $14.03$\,Bv/s ($33.5\times$ vs.\ FP16).}
+  \label{fig:lsimd_hero}
+\end{figure*}
 
 \section{Introduction}
 \label{sec:intro}
@@ -50,7 +57,7 @@ In practice, however, deploying $\BW$ and $\LambdaL$ on commodity CPUs and GPUs 
   \item \textbf{Unverified claims across ANN vs.\ LLM PTQ:} Sub-2-bit spherical and lattice codebooks behave fundamentally differently in single-hop inner-product retrieval (where $1.0$\,bpd error bounds suffice with exact reranking) versus 32-layer autoregressive LLM post-training quantization (where quantization noise compounds across layers).
 \end{enumerate}
 
-This paper presents \lsimd{}, unifying exact-integer nested Voronoi codecs, evolutionary SMT-certified GFNI/\texttt{lop3} superoptimization, closed-loop \texttt{SphereScan} ANN integration, and an unabridged negative/positive LLM PTQ kernel audit under a single Lean~4.36.0 + Z3 formal verification harness.
+This paper presents \lsimd{} (Fig.~\ref{fig:lsimd_hero}a), unifying exact-integer nested Voronoi codecs, evolutionary SMT-certified GFNI/\texttt{lop3} superoptimization, closed-loop \texttt{SphereScan} ANN integration, and an unabridged negative/positive LLM PTQ kernel audit under a single Lean~4.36.0 + Z3 formal verification harness.
 
 \section{Pillar 1: Exact-Integer \texttt{NV}/\texttt{HNV} Quantization for $\En, \BW, \LambdaL$}
 \label{sec:nv}
@@ -59,35 +66,44 @@ This paper presents \lsimd{}, unifying exact-integer nested Voronoi codecs, evol
 \begin{proposition}[Unified Half-Integer Shaping Similarity]
 For every $d \in \{8, 16, 24\}$, define the orthogonal-scaled block-diagonal integer matrix
 \begin{equation}
-  S_d \coloneqq I_{d/2} \otimes \begin{pmatrix} 1 & 1 \\ -1 & 1 \end{pmatrix}, \qquad S_d^\top S_d = 2 I_d.
+  S_d \coloneqq I_{d/2} \otimes \begin{pmatrix} 1 & 1 \\ -1 & 1 \end{pmatrix}, \quad S_d^\top S_d = 2 I_d.
 \end{equation}
 Each optimal lattice $\Lambda_d \in \{\En, \BW, \LambdaL\}$ satisfies $S_d \Lambda_d \subset \Lambda_d$ with exact coset index $[\Lambda_d : S_d \Lambda_d] = 2^{d/2}$. Consequently, shaping by $M = 2^k S_d$ ($k \ge 1$) yields exact half-integer bitrates $B = k + 0.5$\,bpd using pure integer shift-and-add arithmetic and exact Hermite Normal Form (HNF) coset bijections, with zero lookup tables.
 \end{proposition}
 
-Crucially, for the integer Leech lattice $\sqrt{8}\LambdaL \subset \Z^{24}$, every vector $v$ has uniform coordinate parity ($v_i \equiv m \pmod 2$ for all $i$). Therefore every consecutive pair $(v_{2j}, v_{2j+1})$ satisfies $v_{2j} + v_{2j+1} \equiv 0 \pmod 2$ and $v_{2j+1} - v_{2j} \equiv 0 \pmod 2$, so $v S_{24}^\top$ is identically divisible by~$2$. This \emph{parity-halving} property (certified in \texttt{leech24\_pair\_sum\_diff\_even}) halves the effective CVP modulus and prevents integer overflow across all half-integer rates $B \in \{1.5, 2.5, 3.5, 4.5\}$.
+Crucially, for the integer Leech lattice $\sqrt{8}\LambdaL \subset \Z^{24}$, every vector $v$ has uniform coordinate parity ($v_i \equiv m \pmod 2$ for all $i$). Therefore every consecutive pair $(v_{2j}, v_{2j+1})$ satisfies $v_{2j} + v_{2j+1} \equiv 0 \pmod 2$ and $v_{2j+1} - v_{2j} \equiv 0 \pmod 2$, so $v S_{24}^\top$ is identically divisible by~$2$. This \emph{parity-halving} property (certified in \texttt{leech24\_\allowbreak pair\_\allowbreak sum\_\allowbreak diff\_\allowbreak even}) halves the effective CVP modulus and prevents integer overflow across all half-integer rates $B \in \{1.5, 2.5, 3.5, 4.5\}$.
 
 \subsection{Saturating \texttt{uint16} Tropical Semiring CVP}
-On Zen~5 \texttt{AVX-512}, the 4-state Miracle Octad Generator (MOG) Hexacode trellis for $\LambdaL$ requires evaluating $64$ quaternary codewords across 6 columns. Because the squared covering radius of scaled integer $\LambdaL$ is $16 \cdot 4^k \le 4096$ at $B = 4.0$ ($16384$ at $B = 5.0$), every partial path metric fits strictly below $65535$. Evaluating the trellis in the saturating unsigned 16-bit tropical semiring $([0, 65535], \min, \texttt{\_mm512\_adds\_epu16})$ yields a 100\% branchless, zero-survivor-scan exact CVP solver fitting inside Zen~5's L1D cache ($\sim 24$\,KiB) up through $B = 5.5$\,bpd.
+On Zen~5 \texttt{AVX-512}, the 4-state Miracle Octad Generator (MOG) Hexacode trellis for $\LambdaL$ requires evaluating $64$ quaternary codewords across 6 columns. Because the squared covering radius of scaled integer $\LambdaL$ is $16 \cdot 4^k \le 4096$ at $B = 4.0$ ($16384$ at $B = 5.0$), every partial path metric fits strictly below $65535$. Evaluating the trellis in the saturating unsigned 16-bit tropical semiring $([0, 65535], \min, \texttt{\_mm512\_\allowbreak adds\_\allowbreak epu16})$ yields a 100\% branchless, zero-survivor-scan exact CVP solver fitting inside Zen~5's L1D cache ($\sim 24$\,KiB) up through $B = 5.5$\,bpd.
 
 \subsection{Rate-Distortion, MIPS Recall, and Bare-Metal Silicon}
-Table~\ref{tab:nv-rd} summarizes our verified rate-distortion and downstream $D{=}768$ MIPS recall results. With 4-scale adaptive block-$\beta$ ($2$\,bits/block), $\LambdaL$ operates within \textbf{0.84--1.14\,dB of the theoretical Shannon bound} across $B \in \{1.5, \dots, 4.0\}$, compared to $1.77$--$2.02$\,dB for $\En$. At $B = 2.5$\,bpd ($240$\,B/vec), $D{=}768$ MIPS Recall10@10 climbs monotonically: $0.469\,(\Z) \to 0.554\,(\En) \to 0.585\,(\BW) \to \mathbf{0.616}\,(\LambdaL)$ ($+6.2$\,pp over $\En$).
+Table~\ref{tab:nv-rd} and Fig.~\ref{fig:lsimd_metrics} summarize our verified rate-distortion and downstream $D{=}768$ MIPS recall results. With 4-scale adaptive block-$\beta$ ($2$\,bits/block), $\LambdaL$ operates within \textbf{0.84--1.14\,dB of the theoretical Shannon bound} across $B \in \{1.5, \dots, 4.0\}$, compared to $1.77$--$2.02$\,dB for $\En$. At $B = 2.5$\,bpd ($240$\,B/vec), $D{=}768$ MIPS Recall10@10 climbs monotonically: $0.469\,(\Z) \to 0.554\,(\En) \to 0.585\,(\BW) \to \mathbf{0.616}\,(\LambdaL)$ ($+6.2$\,pp over $\En$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\naturecolwidth]{assets/fig2_lattice_simd_metrics.pdf}
+  \jdsinglecaption{Exact-integer \texttt{NV}/\texttt{HNV} lattice hierarchy and bare-metal Zen~5 GFNI kernel speedups.}{\textbf{a}, Monotonic $D{=}768$ MIPS \texttt{Recall10@10} and granular shaping gain progression from scalar $\Z$ through $\En$ and $\BW$ to $\LambdaL$ at $B{=}2.5$\,bpd (Table~\ref{tab:nv-rd}). Bottom cards highlight Zen~5 \texttt{AVX-512+GFNI+VBMI} speedups on exhaustive $2^{24}$-verified Golay $G_{24}$ BDD ($30.2\times$) and $\LambdaL$ packing ($23.7\times$).}
+  \label{fig:lsimd_metrics}
+\end{figure}
 
 \begin{table}[t]
 \centering
 \caption{Exact-integer \texttt{NV}/\texttt{HNV} granular NSM, 4-scale adaptive Shannon gap (dB), and $D{=}768$ MIPS R10@10 at $B{=}2.5$.}
 \label{tab:nv-rd}
 \footnotesize
-\setlength{\tabcolsep}{8.0pt}
+\setlength{\tabcolsep}{4.0pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-\jdheadrow \textsf{\textbf{Lattice}} & \textsf{\textbf{Granular $G(\Lambda)$}} & \textsf{\textbf{Gain vs.\ $\Z$}} & \textsf{\textbf{Gap to Shannon}} & \textsf{\textbf{MIPS R10@10}} \\
+\jdheadrow \textsf{\textbf{Lattice}} & \textsf{\textbf{Granular $G(\Lambda)$}} & \textsf{\textbf{Gain vs.\ $\Z$}} & \textsf{\textbf{Shannon Gap}} & \textsf{\textbf{R10@10}} \\
 \midrule
 Scalar $\Z$ & 0.083946 & 0.000\,dB & --- & 0.4688 \\
 $\En$ (8D) & 0.071730 & +0.651\,dB & 1.77--2.02\,dB & 0.5539 \\
 $\BW$ (16D) & 0.068075 & +0.878\,dB & 1.17--1.37\,dB & 0.5852 \\
-$\LambdaL$ (24D) & \textbf{0.065728} & \textbf{+1.031\,dB} & \textbf{0.84--1.14\,dB} & \textbf{0.6156} \\
+\jdbestrow $\LambdaL$ (24D) & \textbf{0.065728} & \textbf{+1.031\,dB} & \textbf{0.84--1.14\,dB} & \textbf{0.6156} \\
 \bottomrule
 \end{tabular}
+}
 \end{table}
 
 On bare-metal \textbf{AMD Ryzen 7 9800X3D} (\texttt{AVX-512}), our 32-vector vertical codec passes with 0 bit mismatches and 100\% exact HNF roundtrip across 15,360 blocks ($B \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$): quiescent \texttt{HNV-BW16} ($D{=}768, B{=}3.5$) runs in $526.5$\,ns single-threaded ($25.0\times$ vs.\ scalar; $44.4\times$ at $D{=}1536$) and $116.1$\,ns across 8 threads, while unrolled \texttt{NV-E8} achieves $255.9$\,ns uncontended. On \textbf{NVIDIA RTX 4070 Ti SUPER} (\texttt{sm\_89}, zero bit mismatches on $\En$/$\BW$ and 0 suboptimal CVP errors on $\LambdaL$), V3 \texttt{HNV-E8} reaches $3.438$\,ms at $D{=}1536$ ($1.97\times$ faster than \texttt{FP16-Dense}), fused-dot \texttt{HNV-BW16} ($B{=}3.5$) reaches $3.907$\,ms ($1.17\times$ vs.\ FP16), and compact bit-packed V3 \texttt{HNV-Leech24} achieves a $4.73\times$ speedup over V1 ($988 \to 208.9$\,ms at $D{=}768$).
@@ -96,7 +112,7 @@ On bare-metal \textbf{AMD Ryzen 7 9800X3D} (\texttt{AVX-512}), our 32-vector ver
 \label{sec:alien}
 
 \subsection{Evolutionary 3-Input SLP Superoptimizer with Z3 \texttt{unsat} Proofs}
-Both Zen~5 (\texttt{vpternlogd}, imm8 \texttt{0x96}) and NVIDIA \texttt{sm\_89} (\texttt{lop3.b32}, imm8 \texttt{0x96}) execute 3-input bitwise XOR ($a \oplus b \oplus c$) in a single cycle. We built an evolutionary straight-line program (SLP) superoptimizer (\texttt{alien\_silicon/superopt\_alien\_isa.py}) that minimizes 3-input XOR gate count and circuit depth over $\F_2$, paired with a mandatory Z3 SMT \texttt{unsat} equivalence proof over all symbolic input bits:
+Both Zen~5 (\texttt{vpternlogd}, imm8 \texttt{0x96}) and NVIDIA \texttt{sm\_89} (\texttt{lop3.b32}, imm8 \texttt{0x96}) execute 3-input bitwise XOR ($a \oplus b \oplus c$) in a single cycle. We built an evolutionary straight-line program (SLP) superoptimizer (\texttt{alien\_\allowbreak silicon/\allowbreak superopt\_\allowbreak alien\_\allowbreak isa.py}) that minimizes 3-input XOR gate count and circuit depth over $\F_2$, paired with a mandatory Z3 SMT \texttt{unsat} equivalence proof over all symbolic input bits:
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
   \item \textbf{Hexacode \texttt{H6\_parity} ($6 \to 6$):} \textbf{6} \texttt{lop3} ops (depth 2) vs.\ 18 naive XOR2 (\textbf{3.00$\times$} op compression), running at \textbf{26.89\,Tcw/s} on \texttt{sm\_89} ($1.26\times$ vs.\ naive).
   \item \textbf{Golay \texttt{G24\_parity\_PT} ($12 \to 12$):} \textbf{21} \texttt{lop3} ops (depth 5) vs.\ 72 naive XOR2 (\textbf{3.43$\times$} compression), running at \textbf{10.23\,Tcw/s} on \texttt{sm\_89} (\textbf{1.74$\times$} speedup).
@@ -107,10 +123,10 @@ Similarly, our GFNI compiler packs the $[24, 8, 8]$ Golay subcode ($d_\perp = 4$
 
 \subsection{Zen~5 AVX-512+GFNI+VBMI \& \texttt{sm\_89} CUDA Throughput}
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
-  \item \textbf{Golay $G_{24}$ Bounded-Distance Decoding:} Exhaustively verified across all $2^{24}$ binary words in $100.5$\,ms (\texttt{0} mismatches). Our V4 GFNI+L1-gather decoder reaches \textbf{0.236\,ns/cw} warm ($0.151$\,ns/cw cold 8T)---\textbf{30.2$\times$ faster than scalar LUT} ($7.12$\,ns/cw). On \texttt{sm\_89}, our zero-LUT \texttt{lop3} BDD kernel reaches \textbf{468.1\,Gcw/s} peak ($99.0$\,Gcw/s cold, $606.4$\,GB/s, 0 mismatches across all 4,096 syndromes).
+  \item \textbf{Golay $G_{24}$ Bounded-Distance Decoding:} Exhaustively verified across all $2^{24}$ binary words in $100.5$\,ms (\texttt{0} mismatches). Our V4 GFNI+L1-gather decoder reaches \textbf{0.236\,ns/cw} warm ($0.151$\,ns/cw cold 8T)---\textbf{30.2$\times$ faster than scalar LUT} ($7.12$\,ns/cw; Fig.~\ref{fig:lsimd_metrics}). On \texttt{sm\_89}, our zero-LUT \texttt{lop3} BDD kernel reaches \textbf{468.1\,Gcw/s} peak ($99.0$\,Gcw/s cold, $606.4$\,GB/s, 0 mismatches across all 4,096 syndromes).
   \item \textbf{Leech $\LambdaL$ Packing \& Voronoi CVP:} Alien-V4 GFNI+VBMI cuts $\LambdaL$ packing from $196.7 \to \mathbf{8.31}$\,ns/vec (\textbf{23.7$\times$} speedup) and Voronoi CVP from $326.9 \to \mathbf{171.6}$\,ns/vec (\textbf{1.91$\times$} speedup).
-  \item \textbf{\texttt{GFNI-2xGolay 1.00b} 7-for-7 Pareto Dominance ($D{=}768$, Table~\ref{tab:gfni-pareto}):} Pairing two orthogonal Golay $G_{24}$ codewords per 24D block with an 8\,KiB \texttt{vpermb} lookup table strictly dominates \emph{both} \texttt{RaBitQ-1.0b} and \texttt{E8Q-FS 1.0b} across all 7 accuracy and throughput metrics simultaneously.
-  \item \textbf{CUDA \texttt{sm\_89} 1M$\times$768d FastScan:} \texttt{Golay-[24,8,8] 0.333b} ($32$\,B/vec) achieves \textbf{14.03\,Bv/s} cold-L2 (\textbf{35.31\,Bv/s} warm-L2)---\textbf{33.5$\times$ faster than \texttt{FP16-Dense}} ($0.418$\,Bv/s) and \textbf{2.75$\times$ faster than \texttt{RaBitQ-1.0b}} ($5.10$\,Bv/s). \texttt{Golay-G24 0.500b} hits $9.06$\,Bv/s ($21.7\times$ vs.\ FP16).
+  \item \textbf{\texttt{GFNI-2xGolay 1.00b} 7-for-7 Pareto Dominance ($D{=}768$, Table~\ref{tab:gfni-pareto}, Fig.~\ref{fig:lsimd_hero}b):} Pairing two orthogonal Golay $G_{24}$ codewords per 24D block with an 8\,KiB \texttt{vpermb} lookup table strictly dominates \emph{both} \texttt{RaBitQ-1.0b} and \texttt{E8Q-FS 1.0b} across all 7 accuracy and throughput metrics simultaneously.
+  \item \textbf{CUDA \texttt{sm\_89} 1M$\times$768d FastScan (Fig.~\ref{fig:lsimd_hero}c):} \texttt{Golay-[24,8,8] 0.333b} ($32$\,B/vec) achieves \textbf{14.03\,Bv/s} cold-L2 (\textbf{35.31\,Bv/s} warm-L2)---\textbf{33.5$\times$ faster than \texttt{FP16-Dense}} ($0.418$\,Bv/s) and \textbf{2.75$\times$ faster than \texttt{RaBitQ-1.0b}} ($5.10$\,Bv/s). \texttt{Golay-G24 0.500b} hits $9.06$\,Bv/s ($21.7\times$ vs.\ FP16).
 \end{itemize}
 
 \begin{table*}[t]
@@ -131,7 +147,7 @@ Similarly, our GFNI compiler packs the $[24, 8, 8]$ Golay subcode ($d_\perp = 4$
 \midrule
 \texttt{RaBitQ-1.0b} (\texttt{vpshufb}) & 1.00\,b & 3.0\,KiB & 0.7982 & 0.3629 & 4.40\,dB & 4.45\,dB & 0.942 & 1.54\,ns & 1.45\,ns (66.3) \\
 \texttt{E8Q-FS 1.0b} (\texttt{vpermt2b}) & 1.00\,b & 24.0\,KiB & 0.8238 & 0.3213 & 4.93\,dB & 5.01\,dB & 0.948 & 1.85\,ns & 1.58\,ns (60.7) \\
-\textbf{\texttt{GFNI-2xGolay 1.00b} (\texttt{vpermb})} & \textbf{1.00\,b} & \textbf{8.0\,KiB} & \textbf{0.8263} & \textbf{0.3172} & \textbf{4.99\,dB} & \textbf{5.06\,dB} & \textbf{0.953} & \textbf{1.52\,ns} & \textbf{1.33\,ns (72.1)} \\
+\jdbestrow \textbf{\texttt{GFNI-2xGolay 1.00b} (\texttt{vpermb})} & \textbf{1.00\,b} & \textbf{8.0\,KiB} & \textbf{0.8263} & \textbf{0.3172} & \textbf{4.99\,dB} & \textbf{5.06\,dB} & \textbf{0.953} & \textbf{1.52\,ns} & \textbf{1.33\,ns (72.1)} \\
 \bottomrule
 \end{tabular}
 }
@@ -141,7 +157,7 @@ Similarly, our GFNI compiler packs the $[24, 8, 8]$ Golay subcode ($d_\perp = 4$
 \label{sec:spherelut}
 
 \paragraph{Closed-Loop \texttt{SphereScan} ANN Integration.}
-In our companion release \texttt{Cone-RaBitQ v2.0.0}~\cite{endres2026conerabitq}, integrating the 16D algebraic Kerdock $K(4)$ (Nordstrom--Robinson $N_{16}$) 8-coset zero-multiply FWHT16 codebook (\texttt{SphereScan-16D-NR16-0.5b}) and 12D/8D spherical Lloyd--Max codebooks into closed-loop IVF and HNSW indexes on \texttt{OpenAI-1536d-100K} cuts IVF-64 code memory $1.92\times$ while boosting AVX-512 QPS $+37.2\%$ ($5{,}380 \to 7{,}382$\,QPS at $97.96\%$ R@10) and lifting HNSW neighbor-block throughput to \textbf{16,987\,QPS} ($10{,}846$\,QPS at $97.30\%$ R@10 for \texttt{12D-Lloyd-0.67b}, $2.97\times$ faster than exact FP32 HNSW at higher recall).
+In our companion release \texttt{Cone-RaBitQ v2.0.0}~\cite{endres2026conerabitq}, integrating the 16D algebraic Kerdock $K(4)$ (Nordstrom--Robinson $N_{16}$) 8-coset zero-multiply FWHT16 codebook (\texttt{SphereScan-\allowbreak 16D-\allowbreak NR16-\allowbreak 0.5b}) and 12D/8D spherical Lloyd--Max codebooks into closed-loop IVF and HNSW indexes on \texttt{OpenAI-\allowbreak 1536d-\allowbreak 100K} cuts IVF-64 code memory $1.92\times$ while boosting AVX-512 QPS $+37.2\%$ ($5{,}380 \to 7{,}382$\,QPS at $97.96\%$ R@10) and lifting HNSW neighbor-block throughput to \textbf{16,987\,QPS} ($10{,}846$\,QPS at $97.30\%$ R@10 for \texttt{12D-Lloyd-0.67b}, $2.97\times$ faster than exact FP32 HNSW at higher recall).
 
 \paragraph{Stage~4 Bare-Metal \texttt{SphereLUT} Kernels.}
 Extending LUT-based compressed-space inner products to neural GEMV shapes (\texttt{spherelut/}), our bit-exact verified (\texttt{0 ULP} scalar/AVX-512 parity, $1.53 \times 10^{-5}$ Stage-2 \texttt{.npz} parity) kernels achieve:
@@ -150,8 +166,8 @@ Extending LUT-based compressed-space inner products to neural GEMV shapes (\text
   \item \textbf{RTX 4070 Ti SUPER (\texttt{sm\_89}):} On $28672 \times 4096$ batch-1 GEMV, \texttt{NR16 2.0b} runs in $0.0518$\,ms (\textbf{6.96$\times$} vs.\ FP16 $0.360$\,ms, $3.61\times$ vs.\ INT4) and \texttt{DualBent56B K(4) 0.5b} in $0.0173$\,ms (\textbf{20.80$\times$} vs.\ FP16, $13.55$\,eq-TFLOPS). The 152K-vocab \texttt{lm\_head} pruner runs in \textbf{0.0327\,ms} (\textbf{21.9$\times$} faster than FP16 $0.717$\,ms).
 \end{itemize}
 
-\begin{jdcallout}{Honest Stage~2 LLM PTQ Falsification (\texttt{GO=0, PIVOT=9, KILL=82})}
-To prevent overclaiming from fast Stage~4 kernels alone, we ran 91 pre-registered PTQ evaluations across \texttt{SmolLM2-1.7B}, \texttt{Qwen2.5-1.5B}, and \texttt{Qwen2.5-3B} (\texttt{docs/lattice\_llm\_ptq\_audit.md}). Every single sub-2-bit dual weight-activation (\texttt{Track A}) and naive weight-only (\texttt{Track B}) run failed (\texttt{KILL}), demonstrating that multi-layer compounding defeats local optimality below 2\,bpd without QAT. Hessian-aware Block-LDLQ at $2.062$\,bpd (\texttt{ms8d\_2.0b}, \texttt{k4\_2.0b}) achieved 9 \texttt{PIVOT} verdicts---strictly beating Hadamard scalar \texttt{W2A16-LDLQ} at matched bitrate (e.g., \texttt{Qwen2.5-3B} WT2 $13.47$ vs.\ $19.55$, ZS $57.50\%$ vs.\ $50.08\%$)---yet remained $10.8$--$12.6$\,pp below FP16 zero-shot accuracy (\texttt{GO = 0}), confirming that lossless sub-2-bit LLM deployment requires QAT/distillation while KV-key ($2.0$\,bpd $\En$, WT2 $10.14$ vs.\ $9.27$) and MIPS \texttt{lm\_head} pruning are immediately viable.
+\begin{jdcallout}[AGGold]{Honest Stage~2 LLM PTQ Falsification (\texttt{GO=0, PIVOT=9, KILL=82})}
+To prevent overclaiming from fast Stage~4 kernels alone, we ran 91 pre-registered PTQ evaluations across \texttt{SmolLM2-1.7B}, \texttt{Qwen2.5-1.5B}, and \texttt{Qwen2.5-3B} (\texttt{docs/\allowbreak lattice\_\allowbreak llm\_\allowbreak ptq\_\allowbreak audit.md}). Every single sub-2-bit dual weight-activation (\texttt{Track A}) and naive weight-only (\texttt{Track B}) run failed (\texttt{KILL}), demonstrating that multi-layer compounding defeats local optimality below 2\,bpd without QAT. Hessian-aware Block-LDLQ at $2.062$\,bpd (\texttt{ms8d\_2.0b}, \texttt{k4\_2.0b}) achieved 9 \texttt{PIVOT} verdicts---strictly beating Hadamard scalar \texttt{W2A16-LDLQ} at matched bitrate (e.g., \texttt{Qwen2.5-3B} WT2 $13.47$ vs.\ $19.55$, ZS $57.50\%$ vs.\ $50.08\%$)---yet remained $10.8$--$12.6$\,pp below FP16 zero-shot accuracy (\texttt{GO = 0}), confirming that lossless sub-2-bit LLM deployment requires QAT/distillation while KV-key ($2.0$\,bpd $\En$, WT2 $10.14$ vs.\ $9.27$) and MIPS \texttt{lm\_head} pruning are immediately viable.
 \end{jdcallout}
 
 \section{Machine-Checked Formal Verification}
@@ -162,21 +178,32 @@ All algebraic, trellis, Golay/GFNI, superoptimization, and rescaling invariants 
   \item \texttt{BW16LatticeProof.lean} (7 theorems, \texttt{Neg} \texttt{rc=1}): $\mathrm{RM}(1,4)$ self-orthogonality and weight spectrum, quarter-trellis exactness, $S_{16}$ similarity \& HNF bijection, $\min\|v\|^2 = 8$.
   \item \texttt{Leech24LatticeProof.lean} (11 theorems, \texttt{Neg} \texttt{rc=1}): exhaustive 4,096-word doubly-even MOG $G_{24}$, even unimodularity, $S_{24}$ similarity \& HNF bijection, parity-halving, universal No-Roots $\min\|v\|^2 \ge 32$ and sharp witness, $D_6$ parity lower-bound admissibility.
   \item \texttt{LeechGolayGFNIProof.lean} (16 theorems, \texttt{Neg} \texttt{rc=1}) \& \texttt{AlienSuperoptProof.lean} (11 theorems, \texttt{Neg} \texttt{rc=1}): Kasami four-case exhaustive BDD, $\LambdaL$ ball optimality, 5-value norm lattice of \texttt{GFNI-2xGolay}, and bit-exact GFNI/\texttt{lop3} identities.
-  \item \texttt{DualBentK4Proof.lean} (6 theorems) \& \texttt{RmsRescalingProof.lean} (5 theorems): exact 16,384-line Kerdock $K(4)$ structure, histogram $P\cdot V$ exactness, and local MMSE/RMS/unbiased ordering.
+  \item \texttt{DualBent\allowbreak K4Proof.lean} (6 theorems) \& \texttt{RmsRescaling\allowbreak Proof.lean} (5 theorems): exact 16,384-line Kerdock $K(4)$ structure, histogram $P\cdot V$ exactness, and local MMSE/RMS/unbiased ordering.
 \end{itemize}
-Of the 56 positive theorems, 29 are strictly constructive/axiom-free and 27 rely solely on Lean~4's standard classical axioms (\texttt{[propext, Classical.choice, Quot.sound]}).
+Of the 56 positive theorems, 29 are strictly constructive (axiom-free) and 27 rely solely on Lean~4's standard classical axioms (\texttt{[propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.\allowbreak sound]}).
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-\lsimd{} demonstrates that optimal 16D and 24D lattices ($\BW$, $\LambdaL$) and Golay/Kerdock spherical codes can execute at bare-metal DRAM/L3-roofline speed on modern Zen~5 and Ada Lovelace silicon when co-designed with exact-integer similarities, saturating tropical trellises, and SMT-verified GFNI/\texttt{lop3} superoptimization---while pairing strong ANN and kernel wins with rigorous Lean~4.36.0 proofs and transparent negative LLM PTQ falsification. Source code (\texttt{MIT OR Apache-2.0}), formal proof witnesses and telemetry (\texttt{CC0-1.0}), and this manuscript (\texttt{CC-BY-4.0}) are publicly archived at \url{https://github.com/inSeas0n/lattice-simd}.
+\lsimd{} demonstrates that optimal 16D and 24D lattices ($\BW$, $\LambdaL$) and Golay/Kerdock spherical codes can execute at bare-metal DRAM/L3-roofline speed on modern Zen~5 and Ada Lovelace silicon when co-designed with exact-integer similarities, saturating tropical trellises, and SMT-verified GFNI/\texttt{lop3} superoptimization---while pairing strong ANN and kernel wins with rigorous Lean~4.36.0 proofs and transparent negative LLM PTQ falsification.
 
-\paragraph{Acknowledgments \& Affiliation Disclaimer.}
-This work made use of \textbf{Gemini 4 Neon xHigh} AI assistance for AVX-512/GFNI/CUDA kernel engineering, superoptimizer scripting, Lean~4 and Z3 proof authoring, and manuscript drafting. All mathematical statements, formal kernel checks, Z3 \texttt{unsat} proofs, bare-metal benchmarks, and falsification audits were independently verified and remain the sole responsibility of the human author. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, or Alphabet Inc.; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.
+\begin{naturemethods}
+\begin{jdreportingcard}
+  \jdreportrow{Hardware}{AMD Ryzen~7~9800X3D (\texttt{AVX-512+GFNI+VBMI}, 96\,MiB V-Cache) \& RTX~4070~Ti~SUPER (\texttt{sm\_89}).}
+  \jdreportrow{Lean~4.36.0}{56 standalone \texttt{Init}-only theorems (29 axiom-free, 0 \texttt{sorryAx}, 0 \texttt{native\_decide}) + 4 neg.\ gates.}
+  \jdreportrow{SMT \& Parity}{Z3 \texttt{unsat} bit-exact GFNI/\texttt{lop3} proofs; $2^{24}$ exhaustive Golay BDD; 0 ULP scalar/AVX-512 parity.}
+  \jdreportrow{Falsification}{91 pre-registered LLM PTQ runs (\texttt{GO=0, PIVOT=9, KILL=82}) archived transparently.}
+\end{jdreportingcard}
 
-{\small
+\natavail{Code, formal artifacts, and licensing}{Source code (\texttt{MIT OR Apache-2.0}), formal Lean~4.36.0/Z3 proof witnesses and benchmark telemetry (\texttt{CC0-1.0}), and this manuscript (\texttt{CC-BY-4.0}) are publicly archived at \url{https://github.com/inSeas0n/lattice-simd} (Zenodo DOI~\href{https://doi.org/10.5281/zenodo.25025978}{\texttt{10.5281/\allowbreak zenodo.25025978}}).}
+
+\natavail{AI assistance and affiliation disclaimer}{This work made use of Gemini~4 Neon~xHigh AI assistance for AVX-512/GFNI/CUDA kernel engineering, superoptimizer scripting, Lean~4 and Z3 proof authoring, and manuscript drafting. All mathematical statements, formal kernel checks, Z3 \texttt{unsat} proofs, bare-metal benchmarks, and falsification audits were independently executed and verified by the human author. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. This manuscript is a self-published independent preprint; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.}
+\end{naturemethods}
+
+{\footnotesize
 \bibliographystyle{abbrv}
 \bibliography{references}
 }
 
+\balance
 \end{document}
