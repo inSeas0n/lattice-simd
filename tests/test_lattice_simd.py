@@ -16,6 +16,7 @@ from verify_lattice_simd import (
     verify_lean_proofs,
     verify_z3_superopt_circuits,
     verify_z3_v4_cuda_invariants,
+    verify_z3_v5_and_cpu_v4_invariants,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +33,11 @@ def test_z3_superopt_and_gfni_equivalence() -> None:
 def test_z3_v4_cuda_invariants() -> None:
     checks = verify_z3_v4_cuda_invariants(REPO_ROOT)
     assert checks == 9
+
+
+def test_z3_v5_and_cpu_v4_invariants() -> None:
+    checks = verify_z3_v5_and_cpu_v4_invariants(REPO_ROOT)
+    assert checks == 5
 
 
 def test_benchmark_invariants_and_stage2_audit() -> None:
@@ -72,6 +78,7 @@ def test_lean_files_present_and_zero_sorry_tokens() -> None:
         "DualBentK4Proof.lean",
         "RmsRescalingProof.lean",
         "CudaV4TrellisProof.lean",
+        "CudaV5CpuV4Proof.lean",
     ]
     neg = [
         "BW16LatticeNeg.lean",
@@ -79,6 +86,7 @@ def test_lean_files_present_and_zero_sorry_tokens() -> None:
         "LeechGolayGFNINeg.lean",
         "AlienSuperoptNeg.lean",
         "CudaV4TrellisNeg.lean",
+        "CudaV5CpuV4Neg.lean",
     ]
     for f in pos:
         txt = (lean_dir / f).read_text(encoding="utf-8")
@@ -99,6 +107,7 @@ _POS_COUNTS = {
     "DualBentK4Proof.lean": 6,
     "RmsRescalingProof.lean": 5,
     "CudaV4TrellisProof.lean": 13,
+    "CudaV5CpuV4Proof.lean": 14,
 }
 
 
@@ -155,12 +164,13 @@ def test_verify_lean_proofs_deterministic_order_and_utf8(capsys: pytest.CaptureF
             "LeechGolayGFNINeg.lean",
             "AlienSuperoptNeg.lean",
             "CudaV4TrellisNeg.lean",
+            "CudaV5CpuV4Neg.lean",
         )
     ]
     assert len(out_lines) == len(expected_prefixes) + 1
     for line, prefix in zip(out_lines[:-1], expected_prefixes, strict=True):
         assert line.startswith(prefix), f"Out-of-order output: {line!r} vs {prefix!r}"
-    assert "69 positive theorems + 5 negative gates" in out_lines[-1]
+    assert "83 positive theorems + 6 negative gates" in out_lines[-1]
 
 
 def test_verify_lean_proofs_fail_fast_terminates_children() -> None:
@@ -195,7 +205,7 @@ def test_verify_lean_proofs_fail_fast_terminates_children() -> None:
     elapsed = time.monotonic() - t0
 
     assert elapsed < 5.0, f"verify_lean_proofs hung for {elapsed:.2f}s instead of aborting promptly"
-    assert len(started_files) < 12, f"Queued futures were not cancelled: {started_files}"
+    assert len(started_files) < 14, f"Queued futures were not cancelled: {started_files}"
     for proc in spawned:
         assert proc.poll() is not None, "Child process leaked without termination"
 

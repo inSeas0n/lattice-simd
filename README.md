@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="lattice-simd (v1.1.0): Zen 5 AVX-512+GFNI and zero-spill V4 CUDA sm_89 exact-integer lattice quantization with 69 Lean 4 + Z3 proofs" src="assets/hero-light.svg" width="100%">
+    <img alt="lattice-simd (v1.1.0 archived, main v1.2.0-ready): Zen 5 AVX-512+GFNI CPU V4 and zero-spill V5 CUDA sm_89 Tensor-Core exact-integer lattice quantization with 83 Lean 4 + Z3 proofs" src="assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
@@ -19,16 +19,20 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · Related: [`lattice-quantizer-records`](https://github.com/inSeas0n/lattice-quantizer-records) · [`Cone-RaBitQ`](https://github.com/inSeas0n/Cone-RaBitQ) · [`SphereLUT`](https://github.com/inSeas0n/SphereLUT) · [Agent Index](llms.txt) · [All 16 Repos](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
-# `lattice-simd` (`v1.1.0`)
+# `lattice-simd` (`v1.1.0` archived · `main` `v1.2.0`-ready)
 
-`lattice-simd` compiles exact-integer Nested Voronoi (`E₈`, `BW₁₆`, Leech `Λ₂₄`) lattice quantizers and evolutionary ternary Boolean (`lop3` / `vpternlogd` / `GFNI`) circuits directly onto Zen 5 AVX-512+GFNI and NVIDIA `sm_89` CUDA silicon. It ships 69 standalone `Init`-only Lean 4.36.0 theorems across 7 modules (`1` strictly axiom-free, `33` choice-free, `36` `Classical.choice`; `0 sorryAx`), 5 failing negative controls, Z3 `unsat` circuit and CUDA V4 trellis/packing proofs, zero-spill V4 `sm_89` fused dequant-GEMV kernels (`19.3×–30.2×` faster Leech `Λ₂₄` vs V3), bare-metal Stage 4 `SphereLUT` kernels, and our honest 91-run Stage 2 sub-2-bit LLM PTQ falsification audit (`GO=0, PIVOT=9, KILL=82`).
+`lattice-simd` compiles exact-integer Nested Voronoi (`E₈`, `BW₁₆`, Leech `Λ₂₄`) lattice quantizers and evolutionary ternary Boolean (`lop3` / `vpternlogd` / `GFNI`) circuits directly onto Zen 5 AVX-512+GFNI+VBMI and NVIDIA `sm_89` CUDA silicon.
 
-### Key Verified Results (`v1.1.0`)
+On `main` (`v1.2.0`-ready, extending archived Zenodo `v1.1.0`), it ships **83** standalone `Init`-only Lean `4.36.0` theorems (`47` choice-free, `0 sorryAx`, `0 native_decide`), **6** failing negative gates, Z3 `unsat` circuit/kernel proofs, **82/82** zero-spill V5 `sm_89` Tensor-Core batched GEMM kernels (`E₈` `41.98 TF/s`, `1.37×` vs `FP16-MMA-TC`), **Zen 5 CPU V4** (`8.4×–19.7×` vs V3), Stage 4 `SphereLUT` kernels, and our honest 91-run Stage 2 LLM PTQ kill audit (`GO=0, PIVOT=9, KILL=82`).
+
+### Key Verified Results (`v1.1.0` archived · `main` `v1.2.0`-ready)
 
 | Subsystem | Target Silicon | Key Result | Verification |
 | :--- | :--- | :--- | :--- |
-| **Exact-Integer `NV`/`HNV` (`E₈`, `BW₁₆`, `Λ₂₄`)** | Zen 5 + `sm_89` | **`Λ₂₄` within `0.84–1.14 dB` of Shannon · `25.0×` `HNV-BW16`** | **`0` mismatches (15,360 blocks) + Lean 4** |
-| **V4 `sm_89` Zero-Spill `NV`/`HNV` Fused GEMV** | NVIDIA `sm_89` CUDA | **`Λ₂₄` `10.84 ms` (`19.3×–30.2×` vs V3) · `BW₁₆` `2.94–3.38 ms` · `E₈` `170.5 GB/s`** | **`0` spill (42 kernels), `12,480` blks + Lean 4 / Z3** |
+| **Exact-Integer `NV`/`HNV` (`E₈`, `BW₁₆`, `Λ₂₄`)** | Zen 5 + `sm_89` | **`Λ₂₄` within `0.84–1.14 dB` of Shannon · `R10@10 = 0.616`** | **`0` mismatches (15,360 blocks) + Lean 4** |
+| **V5 `sm_89` Tensor-Core Batched GEMM (`main`)** | NVIDIA `sm_89` CUDA | **`E₈` `0.835 ms` (`M=1`) / `41.98 TF/s` (`M=64`, `1.37×` FP16-TC) · `BW₁₆` `20.02 TF/s` · `Λ₂₄` `0.211 ms/q` (`50×` amort.)** | **`0` spill (82/82), `0.0` MMA err, `12,480` blks + Lean 4** |
+| **Zen 5 CPU V4 AVX-512+GFNI+VBMI (`main`)** | AMD Ryzen 7 9800X3D | **`E₈` `15.07 ns/v` (`9.4×–13.6×` vs V3, beats FP16) · `BW₁₆` `47.16 ns/v` (`4.8×–19.7×`) · `Λ₂₄` `367–386 ns/v` (`8.4×–12.3×`)** | **`0` errs (`12,480` blks), `7.52e-8` (57 cfgs), MSVC+Clang** |
+| **V4 `sm_89` Zero-Spill `NV`/`HNV` GEMV (`v1.1.0`)** | NVIDIA `sm_89` CUDA | **`Λ₂₄` `10.84 ms` (`19.3×–30.2×` vs V3) · `BW₁₆` `2.94–3.38 ms` · `E₈` `170.5 GB/s`** | **`0` spill (42/42), `12,480` blks + Lean 4 / Z3** |
 | **`GFNI-2xGolay 1.00b` (`vpermb`)** | Zen 5 AVX-512+GFNI | **`4.99 dB` SQNR · `0.953` R@10 · `1.33 ns/v` cold 8T** | **7-for-7 Pareto win** vs `E8Q-FS` & `RaBitQ` |
 | **Golay `BDD` & Leech Packing** | Zen 5 AVX-512+GFNI | **`0.236 ns/cw` (`30.2×`) · `8.31 ns/vec` (`23.7×`)** | **`0` errors over all `2²⁴` words** + Lean 4 |
 | **1M×768d FastScan & `lop3` SLP** | NVIDIA `sm_89` CUDA | **`14.03 Bv/s` (`33.5×` FP16) · `3.0–3.6×` op cut** | **Z3 `unsat` circuit equivalence** |
@@ -50,17 +54,17 @@ uv sync --group dev
 uv run python verify_lattice_simd.py --check-sha256
 
 # 2. Lint & unit test suite
-uv run ruff check verify_lattice_simd.py tests/ nested_voronoi/python/generate_cuda_kernels_v4.py
+uv run ruff check verify_lattice_simd.py tests/ nested_voronoi/python/generate_cuda_kernels_v4.py nested_voronoi/python/generate_cuda_kernels_v5.py nested_voronoi/python/generate_cpu_avx512_v4.py
 uv run pytest tests/ -q
 
-# 3. Verify all 69 Lean 4.36.0 theorems + 5 failing negative gates (Lean 4.36.0 on PATH)
-uv run python verify_lattice_simd.py --check-lean
+# 3. Verify all 83 Lean 4.36.0 theorems + 6 failing negative gates (pin leanprover/lean4:v4.36.0)
+ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0 ELAN_NO_UPDATE=1 uv run python verify_lattice_simd.py --check-lean
 ```
 
 ## Deep-Dive Documentation
 
-- **Three Systems Pillars & Benchmarks:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Unified `S_d` exact-integer `NV`/`HNV`, V4 `sm_89` zero-spill CUDA 6-way Leech24 shootout & fused GEMV suite, `lop3`/GFNI superoptimization, `GFNI-2xGolay` 7-for-7 Pareto breakdown, and Stage 4 `SphereLUT`.
-- **Formal Proofs & Z3 Audit:** [`docs/PROOFS.md`](docs/PROOFS.md) — All 69 Lean 4.36.0 theorems across 7 modules, 5 negative gates, axiom inventory, and Z3 `unsat` circuits & V4 CUDA trellis/packing invariants.
+- **Three Systems Pillars & Benchmarks:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Unified `S_d` exact-integer `NV`/`HNV`, V5 `sm_89` zero-spill Tensor-Core batched GEMM & wide-`D` L2-cliff roofline, Zen 5 CPU V4 AVX-512+GFNI+VBMI (`L24_Horiz_U16_GFNI`), V4 `sm_89` 6-way Leech24 shootout, `lop3`/GFNI superoptimization, `GFNI-2xGolay` 7-for-7 Pareto breakdown, and Stage 4 `SphereLUT`.
+- **Formal Proofs & Z3 Audit:** [`docs/PROOFS.md`](docs/PROOFS.md) — All 83 Lean 4.36.0 theorems across 8 modules (`1` strictly axiom-free, `47` choice-free), 6 negative gates, axiom inventory, and Z3 `unsat` circuits & V4 CUDA trellis/packing invariants.
 - **Honest Stage 2 LLM PTQ Kill Audit:** [`docs/lattice_llm_ptq_audit.md`](docs/lattice_llm_ptq_audit.md) · [Lab Note on jordanendres.com](https://jordanendres.com/notes#lattice-llm) · Stage 5 QAT follow-up in [`inSeas0n/SphereLUT`](https://github.com/inSeas0n/SphereLUT).
 - **Manuscript & Agent Index:** [`paper/main.tex`](paper/main.tex) · [6-Page Preprint PDF](https://jordanendres.com/papers/lattice-simd.pdf) · [`llms.txt`](llms.txt) · [`AGENTS.md`](AGENTS.md) · [`SHA256SUMS.txt`](SHA256SUMS.txt) · Concept DOI [`10.5281/zenodo.25025977`](https://doi.org/10.5281/zenodo.25025977).
 

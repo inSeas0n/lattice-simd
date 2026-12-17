@@ -7,13 +7,13 @@ import LatticeSimd
 convention (Pure `Init`-only Lean 4.36.0, `0` Mathlib):
 - Each definitional `example` shows by `rfl` how every predicate and operator used by the main
   theorems unfolds into primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `List`, `Option`, `Prop`).
-- Each theorem `example` restates all 28 curated headline theorems across all seven core proof
+- Each theorem `example` restates all 40 curated headline theorems across all eight core proof
   modules (`BW16LatticeProof`, `Leech24LatticeProof`, `LeechGolayGFNIProof`, `AlienSuperoptProof`,
-  `DualBentK4Proof`, `RmsRescalingProof`, and `CudaV4TrellisProof`) with their full un-abbreviated
-  types.
+  `DualBentK4Proof`, `RmsRescalingProof`, `CudaV4TrellisProof`, and `CudaV5CpuV4Proof`) with their
+  full un-abbreviated types.
 - Every `#guard_msgs` block fails the build unless every audited theorem matches its exact live
   axiom footprint strictly within `{propext, Classical.choice, Quot.sound}` (`1` zero-axiom,
-  `3` `[propext]`, `7` `[propext, Quot.sound]`, `17` `[propext, Classical.choice, Quot.sound]`;
+  `4` `[propext]`, `18` `[propext, Quot.sound]`, `17` `[propext, Classical.choice, Quot.sound]`;
   `0` `sorryAx`, `0` `Lean.ofReduceBool`, `0` `Lean.trustCompiler`, `0` custom axioms).
 -/
 
@@ -485,6 +485,176 @@ example :
 
 end CudaV4
 
+/-! ## Section 8: V5 `sm_89` Tensor-Core/Fused-Half & CPU V4 AVX-512 (`CudaV5CpuV4Proof`) -/
+
+section CudaV5CpuV4
+open Cuda_V5_Cpu_V4_Proof
+
+/-! ### Core Definitions (Definitional Unfolding Checks) -/
+
+example (f : Fin 0 → Int) : sumFin 0 f = 0 := rfl
+example (n : Nat) (f : Fin (n + 1) → Int) :
+    sumFin (n + 1) f = sumFin n (fun i => f i.castSucc) + f (Fin.last n) := rfl
+example (n : Nat) (x y : Fin n → Int) : dotFin n x y = sumFin n (fun i => x i * y i) := rfl
+example (n : Nat) (M : Fin n → Fin n → Int) (r : Fin n → Int) (j : Fin n) :
+    rowMul n M r j = sumFin n (fun i => r i * M i j) := rfl
+
+example (m : Nat) (v : Fin (2 * m) → Int) (j : Fin (2 * m)) :
+    rotS (m := m) v j =
+      (let p := j.val / 2
+       if j.val % 2 = 0 then v ⟨2 * p, by omega⟩ + v ⟨2 * p + 1, by omega⟩
+       else v ⟨2 * p + 1, by omega⟩ - v ⟨2 * p, by omega⟩) := rfl
+
+example (m : Nat) (w : Fin (2 * m) → Int) (j : Fin (2 * m)) :
+    invRotS_unscaled (m := m) w j =
+      (let p := j.val / 2
+       if j.val % 2 = 0 then w ⟨2 * p, by omega⟩ - w ⟨2 * p + 1, by omega⟩
+       else w ⟨2 * p, by omega⟩ + w ⟨2 * p + 1, by omega⟩) := rfl
+
+example (n : Int) :
+    isFp16ExactInt n = (∃ m e : Nat, m < 2048 ∧ e ≤ 5 ∧ m * 2 ^ e = n.natAbs) := rfl
+
+example (vec kp : Nat) : swizA vec kp = (kp ^^^ ((vec &&& 4) ||| (vec >>> 3))) := rfl
+example (m kp : Nat) : swizQ m kp = (kp ^^^ (m &&& 4)) := rfl
+
+example (x : Int) : absInt x = (if x < 0 then -x else x) := rfl
+example (F d0 : Int) : halfShiftRes F d0 = (if d0 < 0 then d0 + F else d0 - F) := rfl
+example (step d : Int) : flipRes step d = (if d ≥ 0 then d - step else d + step) := rfl
+
+example (b0 b1 : Fin 6 → Nat) (p : Bool) :
+    astarLB b0 b1 p =
+      (sum6Nat (colCu b0 b1) + if xor6Bool (colCb b0 b1) ≠ p then min6Nat (colTpen b0 b1) else 0) := rfl
+
+example (b0 b1 md0 md1 : Fin 6 → Nat) (tb zf : Fin 6 → Bool) :
+    exactColCost b0 b1 md0 md1 tb zf =
+      sum6Nat (fun c => (if tb c then b1 c else b0 c) +
+                        (if zf c then (if tb c then md1 c else md0 c) else 0)) := rfl
+
+example (imm8 : Nat) (a b c : Bool) :
+    ternlogBit imm8 a b c =
+      (((imm8 >>> ((if a then 4 else 0) + (if b then 2 else 0) + (if c then 1 else 0))) &&& 1) == 1) := rfl
+
+example (xByte qword imm8 bit : Nat) :
+    gf2p8affineOutBit xByte qword imm8 bit =
+      xor (parity8Bit (((qword >>> (8 * (7 - bit))) &&& 0xFF) &&& xByte)) (imm8.testBit bit) := rfl
+
+/-! ### V5 CUDA & CPU V4 Headline Theorems -/
+
+example (r : Fin 8 → Int) (j : Fin 8) :
+    rotS (m := 4) (rowMul 8 G_E8 r) j % 2 = 0 ∧
+    rotS (m := 4) (rowMul 8 G_E8 r) j / 2 = rowMul 8 H_E8 r j ∧
+    mulH_E8_cse r j = rowMul 8 H_E8 r j :=
+  fused_half_matrix_E8_exact r j
+
+example (K : Nat) (r q x : Fin 16 → Int) :
+    (∀ j : Fin 16, rotS (m := 8) (rowMul 16 G_BW16 r) j = rowMul 16 GS_BW16 r j) ∧
+    (∀ j : Fin 16, mulGS_BW16_stream_v5 r j = rowMul 16 GS_BW16 r j) ∧
+    2 * dotFin 16 (fun j => rowMul 16 G_BW16 r j - (2 ^ K : Int) * invRotS_unscaled (m := 8) q j) x =
+      dotFin 16 (fun j => rowMul 16 GS_BW16 r j - (2 ^ (K + 1) : Int) * q j) (rotS (m := 8) x) :=
+  fused_half_matrix_BW16_exact K r q x
+
+example :
+    (∀ j : Fin 16, rotS (m := 8) (rowMul 16 G_BW16 (basisVec 16 ⟨0, by omega⟩)) j % 2 ≠ 0) ∧
+    (∀ j : Fin 16, rotS (m := 8) (rowMul 16 G_BW16 (basisVec 16 ⟨1, by omega⟩)) j % 2 ≠ 0) ∧
+    (∀ i : Fin 16, 2 ≤ i.val → ∀ j : Fin 16, rotS (m := 8) (rowMul 16 G_BW16 (basisVec 16 i)) j % 2 = 0) ∧
+    ¬ (∀ r : Fin 16 → Int, ∀ j : Fin 16, rotS (m := 8) (rowMul 16 G_BW16 r) j % 2 = 0) :=
+  bw16_gs_odd_rows_witness
+
+example (r : Fin 24 → Int) (j : Fin 24) :
+    rotS (m := 12) (rowMul 24 G_L24 r) j % 2 = 0 ∧
+    rotS (m := 12) (rowMul 24 G_L24 r) j / 2 = rowMul 24 H_L24 r j ∧
+    mulH_L24_avx512 r j = rowMul 24 H_L24 r j :=
+  fused_half_matrix_L24_exact r j
+
+example (K : Nat) (y : Int) (win1 doFlip : Bool) :
+    let u := e8ResidualOp K y win1 doFlip
+    u.natAbs ≤ 2 ^ (K + 1) ∧
+    (K ≤ 5 → u.natAbs ≤ 64 ∧ u.natAbs ≤ 2048 ∧ isFp16ExactInt u) ∧
+    ¬ isFp16ExactInt 2049 :=
+  residual_exact_fp16_bound_E8 K y win1 doFlip
+
+example (K half : Nat) (hh : half ≤ 1) (y : Int) (cb doFlip : Bool) :
+    let d0 := bw16D0Op K half y
+    let rw := bw16ResidualOp K half y cb doFlip
+    rw.natAbs ≤ 2 ^ (K + 2) ∧
+    (K ≤ 5 → (-64 ≤ d0 ∧ d0 ≤ 63) ∧ (-128 ≤ d0 ∧ d0 ≤ 127) ∧
+              rw.natAbs ≤ 128 ∧ rw.natAbs ≤ 2048 ∧ isFp16ExactInt rw) :=
+  residual_exact_fp16_bound_BW16 K half hh y cb doFlip
+
+example (K : Nat) (y : Int) (h mogBit zf : Bool) :
+    let u := l24ResidualOp K y h mogBit zf
+    u.natAbs ≤ 2 ^ (K + 2) ∧
+    (K ≤ 5 → u.natAbs ≤ 128 ∧ u.natAbs ≤ 2048 ∧ isFp16ExactInt u) :=
+  residual_exact_fp16_bound_L24 K y h mogBit zf
+
+example :
+    (∀ (lane : Fin 32) (reg : Fin 4) (h : Fin 2), mmaA_inv (mmaA_fwd lane reg h) = (lane, reg, h)) ∧
+    (∀ (r : Fin 16) (c : Fin 16), let p := mmaA_inv (r, c); mmaA_fwd p.1 p.2.1 p.2.2 = (r, c)) ∧
+    (∀ (lane : Fin 32) (reg : Fin 2) (h : Fin 2), mmaB_inv (mmaB_fwd lane reg h) = (lane, reg, h)) ∧
+    (∀ (k : Fin 16) (n : Fin 8), let p := mmaB_inv (k, n); mmaB_fwd p.1 p.2.1 p.2.2 = (k, n)) ∧
+    (∀ (lane : Fin 32) (reg : Fin 4), mmaC_inv (mmaC_fwd lane reg) = (lane, reg)) ∧
+    (∀ (r : Fin 16) (n : Fin 8), let p := mmaC_inv (r, n); mmaC_fwd p.1 p.2 = (r, n)) ∧
+    (∀ (sub : Fin 2) (c : Fin 6) (j : Fin 4),
+      let res := l24Split_fwd sub c j
+      l24Split_inv res = (sub, c, j) ∧
+      16 * res.1.val + 2 * res.2.1.val + res.2.2.val = 24 * sub.val + 4 * c.val + j.val) ∧
+    (∀ (ks : Fin 3) (kp : Fin 8) (h : Fin 2),
+      let p := l24Split_inv (ks, kp, h)
+      l24Split_fwd p.1 p.2.1 p.2.2 = (ks, kp, h)) ∧
+    (∀ (mt : Fin 2) (r : Fin 16), ((16 * mt.val + r.val) / 16 = mt.val) ∧ ((16 * mt.val + r.val) % 16 = r.val)) :=
+  mma_m16n8k16_tile_bijection
+
+example :
+    (∀ (vec : Fin 32) (kp : Fin 8), swizA vec.val kp.val < 8 ∧ swizA vec.val (swizA vec.val kp.val) = kp.val) ∧
+    (∀ (kp : Fin 8) (l1 l2 : Fin 32), bankA_write kp.val l1.val = bankA_write kp.val l2.val → l1 = l2) ∧
+    (∀ (mt hi side : Fin 2) (l1 l2 : Fin 32),
+      bankA_read mt.val hi.val side.val l1.val = bankA_read mt.val hi.val side.val l2.val → l1 = l2) ∧
+    (∀ (m : Fin 64) (kp : Fin 8), swizQ m.val kp.val < 8 ∧ swizQ m.val (swizQ m.val kp.val) = kp.val) ∧
+    (∀ (wbase : Fin 16) (l1 l2 : Fin 32), bankQ_write wbase.val l1.val = bankQ_write wbase.val l2.val → l1 = l2) ∧
+    (∀ (nt : Fin 8) (side : Fin 2) (l1 l2 : Fin 32),
+      bankQ_read nt.val side.val l1.val = bankQ_read nt.val side.val l2.val → l1 = l2) :=
+  smem_xor_swizzle_bank_bijection
+
+example (F : Int) (hF : 0 < F)
+    (d0 : Fin 8 → Int) (hd0 : ∀ i, absInt (d0 i) ≤ F)
+    (da db : Int)
+    (par0 par1 : Bool) (j0 j1 : Fin 8) :
+    let step := 2 * F
+    (∀ i, absInt (halfShiftRes F (d0 i)) = F - absInt (d0 i) ∧
+          (halfShiftRes F (d0 i)) ^ 2 - (d0 i) ^ 2 = F ^ 2 - 2 * F * absInt (d0 i)) ∧
+    ((flipRes step da) ^ 2 - da ^ 2 = (step - 2 * absInt da) * step) ∧
+    (((flipRes step da) ^ 2 - da ^ 2 ≤ (flipRes step db) ^ 2 - db ^ 2) ↔
+      absInt db ≤ absInt da) ∧
+    (let sum0 := sumFin 8 (fun i => (d0 i) ^ 2)
+     let sum1 := sumFin 8 (fun i => (halfShiftRes F (d0 i)) ^ 2)
+     let sum_ad := sumFin 8 (fun i => absInt (d0 i))
+     let dist0 := sum0 + if par0 then (flipRes step (d0 j0)) ^ 2 - (d0 j0) ^ 2 else 0
+     let dist1 := sum1 + if par1 then (flipRes step (halfShiftRes F (d0 j1))) ^ 2 -
+                                      (halfShiftRes F (d0 j1)) ^ 2 else 0
+     let lhs := sum_ad + if par0 then 2 * (F - absInt (d0 j0)) else 0
+     let rhs := 4 * F + if par1 then 2 * absInt (d0 j1) else 0
+     dist1 - dist0 = 2 * F * (rhs - lhs) ∧ (dist1 < dist0 ↔ lhs > rhs)) :=
+  e8_bw16_mul_free_linear_metric_exact F hF d0 hd0 da db par0 par1 j0 j1
+
+example (b0 b1 md0 md1 : Fin 6 → Nat) (p : Bool) (tb zf : Fin 6 → Bool)
+    (hpar : xor6Bool tb = p)
+    (N : Nat) (lb cost : Fin N → Nat) (visited : Fin N → Bool)
+    (best_valid cur_lb : Nat) (cand : Fin N)
+    (hadm : ∀ x, lb x ≤ cost x)
+    (hvis : ∀ x, visited x = true → best_valid ≤ cost x)
+    (hunv : ∀ x, visited x = false → cur_lb ≤ lb x) :
+    astarLB b0 b1 p ≤ exactColCost b0 b1 md0 md1 tb zf ∧
+    (best_valid ≤ cur_lb → ∀ x : Fin N, best_valid ≤ cost x) ∧
+    (cost cand = cur_lb → cur_lb ≤ best_valid → ∀ x : Fin N, cost cand ≤ cost x) :=
+  cpu_v4_astar_lower_bound_admissible b0 b1 md0 md1 p tb zf hpar N lb cost visited best_valid cur_lb cand hadm hvis hunv
+
+example (x y z : Nat) (i : Nat) (tb24 : Nat) (p : Bool) (wi : Fin 64) :
+    (ternlogBit 0x96 (x.testBit i) (y.testBit i) (z.testBit i) = (x ^^^ y ^^^ z).testBit i) ∧
+    (gfniNeed64Bit tb24 p wi = hexacodeNeedRef tb24 p wi) :=
+  cpu_v4_vpternlogd_parity_exact x y z i tb24 p wi
+
+end CudaV5CpuV4
+
 /-! ## Exact Axiom Audit (Fails Build on Any `sorryAx`, `native_decide`, or Custom Axiom) -/
 
 /-- info: 'BW16Proof.bw16_quarter_trellis_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -598,5 +768,53 @@ end CudaV4
 /-- info: 'Cuda_V4_Trellis_Proof.v4_g24_kasami_dual_inverse_and_all_4096_syndromes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Cuda_V4_Trellis_Proof.v4_g24_kasami_dual_inverse_and_all_4096_syndromes
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.fused_half_matrix_E8_exact' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.fused_half_matrix_E8_exact
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.fused_half_matrix_BW16_exact' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.fused_half_matrix_BW16_exact
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.bw16_gs_odd_rows_witness' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.bw16_gs_odd_rows_witness
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.fused_half_matrix_L24_exact' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.fused_half_matrix_L24_exact
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.residual_exact_fp16_bound_E8' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.residual_exact_fp16_bound_E8
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.residual_exact_fp16_bound_BW16' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.residual_exact_fp16_bound_BW16
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.residual_exact_fp16_bound_L24' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.residual_exact_fp16_bound_L24
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.mma_m16n8k16_tile_bijection' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.mma_m16n8k16_tile_bijection
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.smem_xor_swizzle_bank_bijection' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.smem_xor_swizzle_bank_bijection
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.e8_bw16_mul_free_linear_metric_exact' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.e8_bw16_mul_free_linear_metric_exact
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.cpu_v4_astar_lower_bound_admissible' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.cpu_v4_astar_lower_bound_admissible
+
+/-- info: 'Cuda_V5_Cpu_V4_Proof.cpu_v4_vpternlogd_parity_exact' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Cuda_V5_Cpu_V4_Proof.cpu_v4_vpternlogd_parity_exact
 
 end LatticeSimd.Challenge

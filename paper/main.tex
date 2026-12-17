@@ -23,17 +23,17 @@
 \newcommand{\lsimd}{\texttt{lattice-simd}}
 
 \jdCategory{SYSTEMS, BARE-METAL SIMD \& FORMAL VERIFICATION}
-\jdVersion{v1.1.0}
+\jdVersion{v1.1.0 (main v1.2.0-ready)}
 \jdDate{December 2026}
-\jdVerify{69 Init-Only Lean~4.36.0 Thms (+5 Neg) $\cdot$ Z3 \texttt{unsat}}
+\jdVerify{83 Init-Only Lean~4.36.0 Thms (+6 Neg) $\cdot$ Z3 \texttt{unsat}}
 \jdLicense{MIT / Apache-2.0 / CC0 / CC-BY-4.0}
-\jdMetric{14.03 Bv/s FastScan $\cdot$ 19.3--30.2$\times$ V4 $\LambdaL$ CUDA}
+\jdMetric{41.98 TF/s V5 $\En$ TC $\cdot$ 9.4--19.7$\times$ CPU V4 $\cdot$ 14.03 Bv/s}
 \jdRunningTitle{lattice-simd: Bare-Metal Nested Voronoi, GFNI/lop3 Superoptimization \& Spherical Quantization}
 \jdTitle{\texttt{lattice-simd}: Bare-Metal Exact-Integer Nested Voronoi ($\En, \BW, \LambdaL$), Evolutionary GFNI/\texttt{lop3} Superoptimization, and Closed-Loop Spherical Quantization with Lean~4 \& Z3 Verification}
 \jdRepo{https://github.com/inSeas0n/lattice-simd}{github.com/inSeas0n/lattice-simd}
 \jdDoi{https://doi.org/10.5281/zenodo.25322631}{10.5281/zenodo.25322631}
 \jdWeb{https://jordanendres.com/papers/lattice-simd}{jordanendres.com/papers/lattice-simd}
-\jdSummary{High-dimensional optimal lattices---Gosset $\En$, Barnes--Wall $\BW$, and the 24-dimensional Leech lattice $\LambdaL$---approach the Zador--Shannon rate-distortion frontier, yet production vector-search and neural-inference engines default to scalar or 8D quantizers due to decoding complexity and branching. Here we present \lsimd{}, a bare-metal SIMD and formal-verification framework spanning AMD Zen~5 (\texttt{AVX-512+GFNI+VBMI}) and NVIDIA Ada Lovelace (\texttt{sm\_89}) across three pillars. First, exact-integer Nested Voronoi (\texttt{NV}) and Half-Integer (\texttt{HNV}) codecs unify $\En$, $\BW$, and $\LambdaL$ under the norm-2 similarity $S_d$, combining Leech parity-halving with a branchless saturating \texttt{uint16} tropical MOG Hexacode trellis on Zen~5 and zero-spill V4 \texttt{sm\_89} kernels (crushing the V3 $\LambdaL$ cliff by $19.3\times$--$30.2\times$ to $10.84$--$13.50$\,ms via register-cached Bit-31 XOR-in-\texttt{IADD3} and 3-\texttt{IMNMX} \texttt{top2} pruning) to reach within $0.84$--$1.14$\,dB of Shannon. Second, an evolutionary SMT-certified superoptimizer compiles Golay $G_{24}$ and Hexacode $H_6$ maps into Z3-\texttt{unsat}-proved \texttt{lop3.b32}/\texttt{vpternlogd} and \texttt{vgf2p8affineqb} schedules ($3.0\times$--$3.6\times$ fewer ops), achieving $30.2\times$ faster Golay BDD ($0.236$\,ns/cw), $23.7\times$ faster $\LambdaL$ packing, 7-for-7 \texttt{GFNI-2xGolay 1.00b} Pareto dominance, and $14.03$\,Bv/s cold-L2 CUDA FastScan ($33.5\times$ FP16). Third, closed-loop \texttt{SphereScan} ANN and Stage~4 \texttt{SphereLUT} kernels pair with an honest 91-run LLM PTQ falsification (\texttt{GO=0, PIVOT=9, KILL=82}) and $69$ pure \texttt{Init}-only Lean~4.36.0 theorems ($0$~\texttt{sorryAx}, $+5$ failing negative gates).}
+\jdSummary{High-dimensional optimal lattices---Gosset $\En$, Barnes--Wall $\BW$, and the 24-dimensional Leech lattice $\LambdaL$---approach the Zador--Shannon rate-distortion frontier, yet production vector-search and neural-inference engines default to scalar or 8D quantizers due to decoding complexity and branching. Here we present \lsimd{}, a bare-metal SIMD and formal-verification framework spanning AMD Zen~5 (\texttt{AVX-512+GFNI+VBMI}) and NVIDIA Ada Lovelace (\texttt{sm\_89}) across three pillars. First, exact-integer Nested Voronoi (\texttt{NV}) and Half-Integer (\texttt{HNV}) codecs unify $\En$, $\BW$, and $\LambdaL$ under the norm-2 similarity $S_d$ to reach within $0.84$--$1.14$\,dB of Shannon, pairing our zero-spill V4/V5 \texttt{sm\_89} CUDA engines (82/82 zero-spill V5 kernels with fused half-rate matrices, lossless integer-to-\texttt{fp16} casts, XOR-swizzled SMEM, and \texttt{mma.sync} Tensor Cores where $\En$ beats \texttt{FP16-MMA-TC} across every $M \in \{4..64\}$ up to $41.98$\,TF/s, $\BW$ reaches $20.02$\,TF/s, and $\LambdaL$ achieves $50\times$ per-query decode amortization to $0.211$\,ms/q) with Zen~5 CPU V4 A*/GFNI kernels ($9.4\times$--$13.6\times$ $\En$, $4.8\times$--$19.7\times$ $\BW$, $8.4\times$--$12.3\times$ $\LambdaL$ vs.\ V3). Second, an evolutionary SMT-certified superoptimizer compiles Golay $G_{24}$ and Hexacode $H_6$ maps into Z3-\texttt{unsat}-proved \texttt{lop3.b32}/\texttt{vpternlogd} and \texttt{vgf2p8affineqb} schedules ($3.0\times$--$3.6\times$ fewer ops), achieving $30.2\times$ faster Golay BDD ($0.236$\,ns/cw), $23.7\times$ faster $\LambdaL$ packing, 7-for-7 \texttt{GFNI-2xGolay 1.00b} Pareto dominance, and $14.03$\,Bv/s cold-L2 CUDA FastScan ($33.5\times$ FP16). Third, closed-loop \texttt{SphereScan} ANN and Stage~4 \texttt{SphereLUT} kernels pair with an honest 91-run LLM PTQ falsification (\texttt{GO=0, PIVOT=9, KILL=82}) and $83$ pure \texttt{Init}-only Lean~4.36.0 theorems ($47$ choice-free, $0$~\texttt{sorryAx}, $+6$ failing negative gates).}
 
 \begin{document}
 \jdMakeTitle
@@ -154,6 +154,64 @@ $\BW$ (16D) & 0.068075 & +0.878\,dB & 1.17--1.37\,dB & 0.5852 \\
 
 On bare-metal \textbf{AMD Ryzen 7 9800X3D} (\texttt{AVX-512}), our 32-vector vertical codec passes with 0 bit mismatches and 100\% exact HNF roundtrip across 15,360 blocks ($B \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$): quiescent \texttt{HNV-BW16} ($D{=}768, B{=}3.5$) runs in $526.5$\,ns single-threaded ($25.0\times$ vs.\ scalar; $44.4\times$ at $D{=}1536$) and $116.1$\,ns across 8 threads, while unrolled \texttt{NV-E8} achieves $255.9$\,ns uncontended. On \textbf{NVIDIA RTX 4070 Ti SUPER} (\texttt{sm\_89}), our V3 archival baseline reached $3.438$\,ms on \texttt{HNV-E8} ($D{=}1536$) and $208.9$\,ms on compact \texttt{HNV-Leech24} ($D{=}768, B{=}2.5$). Our V4 zero-spill CUDA overhaul (\texttt{lattice\_sm89\_kernels\_v4.cu}, Table~\ref{tab:cuda-v4}, 42/42 kernels with $0$ local bytes and $0$ PTX \texttt{ld/st.local}, 100\% V3 wire-format compatible, verified across 12,288 random $+$ 192 adversarial blocks per lattice and all 6 Leech solvers with $0$ suboptimal errors and fused-dot L1 relative error $\le 1.93 \times 10^{-7}$) crushes the V3 $\LambdaL$ GPU cliff across an empirical 6-way architecture shootout (Table~\ref{tab:l24-shootout}): 1-thread-per-vector \texttt{L24\_Thread1\_Reg\_D6} ($128$ regs, $15{,}360$\,B SMEM, 0 shuffles, modulo-64 coordinate packing, 16-bit dual-parity column packing, Bit-31 XOR-in-\texttt{IADD3} $+$ wrap-around penalty, GF(4) Hexacode Latin-square 3-\texttt{IMNMX} \texttt{top2} pruning, exact rescan safety net, and 4-register bit-packed exact 4-state DP) beats all warp/sub-warp cooperative solvers ($48.6$--$98.6$\,ms) by up to $4.5\times$, reaching \textbf{10.84 / 13.50 / 12.00\,ms} cold-L2 at $D{=}768, B \in \{2.5, 3.0, 3.5\}$ (\textbf{19.3$\times$ / 16.7$\times$ / 30.2$\times$} faster than V3's $208.9 / 225.4 / 362.4$\,ms; $11.10 / 13.29 / 11.85$\,ms at $D{=}1536$). Simultaneously, \texttt{BW16\_V4\_QStream} ($80$ regs, $32$ \texttt{lop3} ops) runs in \textbf{3.38 / 3.38 / 2.94\,ms} at $D{=}768$ ($3.39 / 3.32 / 3.14$\,ms at $D{=}1536$, strictly monotonic $\text{warm} \le \text{cold}$, beating V3 \texttt{FP16-Dense} $4.555$\,ms across all rates), and \texttt{E8\_V4\_SMEM} hits \textbf{0.978 / 0.981 / 1.046\,ms} (\textbf{130.8--170.5\,GB/s}, $2.31\times$--$2.56\times$ vs.\ V3 and $1.46\times$--$1.56\times$ faster than vectorized \texttt{FP16-Half2-Vec} at $1.526$\,ms / $529.2$\,GB/s).
 
+\subsection{V5 \texttt{sm\_89} Tensor-Core Batched GEMM \& Zen~5 CPU V4}
+\label{sec:v5-cpuv4}
+
+Extending archived \texttt{v1.1.0} on \texttt{main} (\texttt{v1.2.0}-ready), we lift the exact-integer \texttt{NV}/\texttt{HNV} codec to multi-query Tensor-Core GEMM on \texttt{sm\_89} (\texttt{lattice\_\allowbreak sm89\_\allowbreak kernels\_\allowbreak v5.cu}) and A*/GFNI AVX-512 on Zen~5 (\texttt{lattice\_\allowbreak avx512\_\allowbreak v4\_\allowbreak unrolled.hpp}), preserving 100\% V3/V4 32-lane bitplane wire compatibility. Both backends fuse the half-rate similarity directly into the generator ($H_{\En} = (G_{\En} S_8)/2$ via 11-op CSE, $H_{\LambdaL} = (G_{\LambdaL} S_{24})/2$, and unhalved $GS_{\BW} = G_{\BW} S_{16}$ at $\text{SHIFT} = K+1$ with $0.5\times$ query scaling because rows $0, 1$ of $GS_{\BW}$ are odd, formally proved in Section~\ref{sec:formal}). Because decoded integer residuals satisfy $|u_i| \le 32$ at $K \le 3$ ($\le 64$ for $\En$ and $\le 128$ for $\BW,\LambdaL$ at $K \le 5$), every residual casts \emph{losslessly} to IEEE-754 \texttt{binary16} inside the exact integer range $[-2048, 2048]$, feeding XOR-swizzled bank-conflict-free SMEM and native \texttt{mma.sync.\allowbreak aligned.\allowbreak m16n8k16} Tensor Cores (including a 48-dim / 3-step \texttt{carry0..3} schedule for $\LambdaL$).
+
+\paragraph{CUDA \texttt{sm\_89} V5 Dual-Engine Batched GEMM (Table~\ref{tab:cuda-v5}).}
+All \textbf{82/82} V5 kernels pass PTX + CUBIN zero-spill inspection ($0$ local bytes, $0$ PTX \texttt{.local}, $0/0$ \texttt{ld/st.local}); the standalone \texttt{mma.sync} unit test hits $0.0$ max abs error, and full parity passes across $12{,}288$ random $+$ $192$ adversarial blocks per lattice ($0$ $\En$/$\BW$ bit mismatches, $0$ $\LambdaL$ suboptimal errors, $100\%$ HNF roundtrip, max FP32 L1 rel.\ err $2.31 \times 10^{-7}$, max MMA L1 rel.\ err $5.05 \times 10^{-7}$ vs.\ \texttt{f16q} and $5.50 \times 10^{-5}$ vs.\ FP32-Q, matching \texttt{FP16-MMA-TC}). On quiescent $D{=}768, N{=}524{,}288$ cold-L2, \texttt{E8\_V5} beats both \texttt{FP16-Half2-Vec} ($1.292$\,ms, $624.8$\,GB/s) at $M{=}1$ (\textbf{0.835 / 0.867 / 0.907\,ms}, $1.42\times$--$1.55\times$ faster) and honest \texttt{FP16-MMA-TC} across \emph{every} $M \in \{4, 8, 16, 32, 64\}$, reaching \textbf{24.75\,TF/s} ($1.041$\,ms vs.\ $1.416$\,ms) at $M{=}32$ and \textbf{41.98\,TF/s} ($1.228$\,ms vs.\ $1.677$\,ms / $30.73$\,TF/s, \textbf{1.37$\times$} faster) at $M{=}64$. Dropping register pressure from V4's $80$ to $64$ regs via a mul-free linear metric, \texttt{BW16\_V5\_LinU4} runs $2.184$--$2.481$\,ms at $M{=}1$ ($1.27\times$--$1.55\times$ faster than V4, hitting the exact $\mathrm{RM}(1,4)$ INT32 issue floor on 60 SMs) before scaling via \texttt{mma.sync} to \textbf{20.02\,TF/s} ($2.574$\,ms, $0.040$\,ms/q) at $M{=}64$. \texttt{L24\_V5} scales from $10.591 / 13.873 / 12.030$\,ms at $M{=}1$ to $11.572$\,ms ($0.362$\,ms/q) at $M{=}32$ and \textbf{13.497\,ms} (\textbf{0.211\,ms/q}, $3.82$\,TF/s) at $M{=}64$---\textbf{50$\times$ per-query decode amortization}. On the wide-$D$ L2-cliff LLM shape ($D{=}3072, N{=}32{,}768$, where $2.5$\,bpd occupies $31.5$\,MB inside the $48$\,MiB L2 while $201$\,MB FP16 spills to DRAM), \texttt{E8\_V5} beats FP16 across all $M{=}1..64$ ($M{=}1$: $0.225$ vs.\ $0.384$\,ms, \textbf{1.71$\times$}; $M{=}64$: $0.352$ vs.\ $0.398$\,ms, \textbf{36.58} vs.\ $32.35$\,TF/s), while \texttt{BW16\_V5} hits $17.62$\,TF/s ($0.731$\,ms) and \texttt{L24\_V5} hits $3.69$\,TF/s ($3.495$\,ms, $0.055$\,ms/q).
+
+\begin{table}[t]
+\centering
+\caption{V5 zero-spill \texttt{sm\_89} Tensor-Core batched GEMM cold-L2 latency and throughput (82/82 kernels 0 spill; best across $B \in \{2.5, 3.0, 3.5\}$ with full $B$-range in text).}
+\label{tab:cuda-v5}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\jdheadrow \textsf{\textbf{Shape / $M$}} & \textsf{\textbf{FP16 Ref}} & \textsf{\textbf{\texttt{E8\_V5}}} & \textsf{\textbf{\texttt{BW16\_V5}}} & \textsf{\textbf{\texttt{L24\_V5}}} \\
+\midrule
+$D{=}768$, $M{=}1$ & 1.292\,ms & \textbf{0.835\,ms} & 2.184\,ms & 10.591\,ms \\
+$D{=}768$, $M{=}32$ & 18.20\,TF/s & \textbf{24.75\,TF/s} & 10.84\,TF/s & 0.362\,ms/q \\
+\jdbestrow $D{=}768$, $M{=}64$ & 30.73\,TF/s & \textbf{41.98\,TF/s} & \textbf{20.02\,TF/s} & \textbf{0.211\,ms/q} \\
+\midrule
+$D{=}3072$, $M{=}1$ & 0.384\,ms & \textbf{0.225\,ms} & 0.588\,ms & 3.019\,ms \\
+\jdbestrow $D{=}3072$, $M{=}64$ & 32.35\,TF/s & \textbf{36.58\,TF/s} & \textbf{17.62\,TF/s} & \textbf{0.055\,ms/q} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Zen~5 CPU V4 (\texttt{AVX-512+GFNI+VBMI}, native MSVC 2022, 8T cold-L3, $M{=}1$ ns/vec; $0$ errs across $12{,}480$ blks/lattice, $7.52 \times 10^{-8}$ over 57 cfgs).}
+\label{tab:cpu-v4}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\jdheadrow \textsf{\textbf{CPU V4 ($D$)}} & \textsf{\textbf{$B{=}2.5$}} & \textsf{\textbf{$B{=}3.0$}} & \textsf{\textbf{$B{=}3.5$}} & \textsf{\textbf{vs.\ V3}} \\
+\midrule
+\texttt{FP16-Dense} (768) & \multicolumn{3}{c}{20.79\,ns/v (\texttt{FP32}: 44.89\,ns/v)} & ref \\
+\jdbestrow \textbf{\texttt{E8\_V4} (768)} & \textbf{15.07\,ns} & \textbf{15.58\,ns} & \textbf{17.66\,ns} & \textbf{9.4--13.6$\times$} \\
+\texttt{BW16\_V4} (768) & 47.16\,ns & 47.62\,ns & 51.25\,ns & 4.8--19.7$\times$ \\
+\texttt{L24\_Horiz\_GFNI} (768) & 386.3\,ns & 383.6\,ns & 367.3\,ns & 8.4--12.3$\times$ \\
+\midrule
+\texttt{FP16-Dense} (1536) & \multicolumn{3}{c}{44.06\,ns/v (\texttt{FP32}: 95.78\,ns/v)} & ref \\
+\jdbestrow \textbf{\texttt{E8\_V4} (1536)} & \textbf{28.78\,ns} & \textbf{33.54\,ns} & \textbf{31.11\,ns} & \textbf{15.5--21.1$\times$} \\
+\texttt{BW16\_V4} (1536) & 86.96\,ns & 91.35\,ns & 94.42\,ns & 7.1--9.1$\times$ \\
+\texttt{L24\_Horiz\_GFNI} (1536) & 731.6\,ns & 735.2\,ns & 758.0\,ns & 7.3--17.6$\times$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\paragraph{Zen~5 AVX-512+GFNI+VBMI CPU V4 (Table~\ref{tab:cpu-v4}).}
+Verified with $0$ decode errors across $12{,}288$ random $+$ $192$ adversarial blocks per lattice and max L1 rel.\ error $7.52 \times 10^{-8}$ across 57 configs on native Windows MSVC 2022 (plus 0-warning cross-verification on WSL2 Clang 18.1), CPU V4 pairs mul-free \texttt{E8\_V4}/\texttt{BW16\_V4} with an A* best-first GFNI Leech solver (\texttt{L24\_\allowbreak Horiz\_\allowbreak U16\_\allowbreak GFNI}: \texttt{vgf2p8affineqb} $+$ \texttt{vpternlogd} $+$ \texttt{phminposuw} $+$ BMI2 \texttt{\_pext\_u32} $+$ 10-op XMM 4-state DP) that wins a 3-way $D{=}768$ shootout ($362.9$--$402.7$\,ns/v vs.\ \texttt{L24\_Vert32\_SoA\_D6} $408.1$--$486.1$\,ns/v and \texttt{L24\_Horiz\_U8\_VBMI\_GFNI} $479.1$--$489.1$\,ns/v). On quiescent 8T cold-L3 at $D{=}768, M{=}1$, \texttt{E8\_V4} reaches \textbf{15.07 / 15.58 / 17.66\,ns/v} ($9.4\times$--$13.6\times$ vs.\ V3, beating \texttt{FP16-Dense} $20.79$\,ns/v), \texttt{BW16\_V4} runs \textbf{47.16 / 47.62 / 51.25\,ns/v} ($4.8\times$--$19.7\times$ vs.\ V3, eliminating V3's $1{,}007$\,ns $B{=}3.5$ cliff), and \texttt{L24\_Horiz\_U16\_GFNI} runs \textbf{386.3 / 383.6 / 367.3\,ns/v} ($8.4\times$--$12.3\times$ vs.\ V3; \textbf{22.95--24.18\,ns/qv} at $M{=}16$). At $D{=}1536, M{=}1$, \texttt{E8\_V4} achieves $28.78$--$33.54$\,ns/v ($15.5\times$--$21.1\times$ vs.\ V3, beating \texttt{FP16-Dense} $44.06$\,ns/v), \texttt{BW16\_V4} achieves $86.96$--$94.42$\,ns/v ($7.1\times$--$9.1\times$ vs.\ V3, beating \texttt{FP32-Dense} $95.78$\,ns/v), and \texttt{Leech24 V4} reaches $731.6$--$758.0$\,ns/v ($7.3\times$--$17.6\times$ vs.\ V3).
+
 \section{Pillar 2: Alien-Silicon Superoptimization (GFNI, \texttt{VBMI}, \texttt{lop3}/\texttt{vpternlogd})}
 \label{sec:alien}
 
@@ -219,15 +277,16 @@ To prevent overclaiming from fast Stage~4 kernels alone, we ran 91 pre-registere
 \section{Machine-Checked Formal Verification}
 \label{sec:formal}
 
-All algebraic, trellis, Golay/GFNI, superoptimization, V4 CUDA bit-packing, and rescaling invariants are verified in \textbf{69 standalone \texttt{Init}-only Lean~4.36.0 theorems}~\cite{moura2021lean4} (\texttt{0 sorryAx}, \texttt{0 native\_decide} / \texttt{Lean.ofReduceBool}) paired with \textbf{5 mandatory failing negative soundness gates} and Z3~\cite{demoura2008z3} \texttt{unsat} bit-vector equivalence checks:
+All algebraic, trellis, Golay/GFNI, superoptimization, V4/V5 CUDA Tensor-Core, CPU V4 A*/GFNI, and rescaling invariants are verified in \textbf{83 standalone \texttt{Init}-only Lean~4.36.0 theorems}~\cite{moura2021lean4} (\texttt{0 sorryAx}, \texttt{0 native\_decide} / \texttt{Lean.ofReduceBool}) paired with \textbf{6 mandatory failing negative soundness gates} and Z3~\cite{demoura2008z3} \texttt{unsat} bit-vector equivalence checks:
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
   \item \texttt{BW16LatticeProof.lean} (7 theorems, \texttt{Neg} \texttt{rc=1}): $\mathrm{RM}(1,4)$ self-orthogonality and weight spectrum, quarter-trellis exactness, $S_{16}$ similarity \& HNF bijection, $\min\|v\|^2 = 8$.
   \item \texttt{Leech24LatticeProof.lean} (11 theorems, \texttt{Neg} \texttt{rc=1}): exhaustive 4,096-word doubly-even MOG $G_{24}$, even unimodularity, $S_{24}$ similarity \& HNF bijection, parity-halving, universal No-Roots $\min\|v\|^2 \ge 32$ and sharp witness, $D_6$ parity lower-bound admissibility.
   \item \texttt{LeechGolayGFNIProof.lean} (16 theorems, \texttt{Neg} \texttt{rc=1}) \& \texttt{AlienSuperoptProof.lean} (11 theorems, \texttt{Neg} \texttt{rc=1}): Kasami four-case exhaustive BDD, $\LambdaL$ ball optimality, 5-value norm lattice of \texttt{GFNI-2xGolay}, and bit-exact GFNI/\texttt{lop3} identities.
   \item \texttt{DualBent\allowbreak K4Proof.lean} (6 theorems) \& \texttt{RmsRescaling\allowbreak Proof.lean} (5 theorems): exact 16,384-line Kerdock $K(4)$ structure, histogram $P\cdot V$ exactness, and local MMSE/RMS/unbiased ordering.
   \item \texttt{CudaV4TrellisProof.lean} (13 theorems, \texttt{Neg} \texttt{rc=1}): V4 \texttt{sm\_89} \texttt{lop3<0x96>} parity, half-shift duality, 16-bit column packing bounds, MOG complement diff exactness, GF(4) Hexacode Latin-square bijection, 3-\texttt{IMNMX} \texttt{top2} / 5-\texttt{IMNMX} \texttt{top3} sorting invariants, per-sector rescan soundness, 4-register DP non-bleed, $P_4$ tropical merge exactness, $\BW$ \texttt{0x6CA0} mask \& BDD pruning, Kasami dual inverse over 4,096 syndromes, mod-64 coordinate invariance, and Bit-31 XOR-in-\texttt{IADD3} $+$ wrap-around penalty.
+  \item \texttt{CudaV5CpuV4Proof.lean} (14 choice-free theorems: 1 \texttt{[propext]}, 13 \texttt{[propext, Quot.sound]}, 0 \texttt{Classical.choice}; \texttt{Neg} \texttt{rc=1}): fused half-rate matrices ($H_{\En}$, unhalved $GS_{\BW}$ $+$ odd-row witness, $H_{\LambdaL}$), universal lossless \texttt{binary16} residual bounds ($\le 128 \le 2048$ $+$ sharp $2049$ failure in \texttt{CudaV5CpuV4Neg.lean}), multi-query bilinear dot identity, \texttt{mma.sync.\allowbreak aligned.\allowbreak m16n8k16} $+$ 48-dim $\LambdaL$ tile bijections, collision-free 32-bank XOR SMEM swizzle bijection, mul-free linear metric exactness, and Zen~5 CPU V4 A* lower-bound admissibility, \texttt{vpternlogd}/GFNI $2^{24}$ parity, and MOG complement diff exactness.
 \end{itemize}
-Across all 69 positive theorems under Lean~4.36.0, 1 is strictly axiom-free (\texttt{DualBentK4.\allowbreak dual\_\allowbreak bent\_\allowbreak table\_\allowbreak 56b\_\allowbreak symmetric}), 33 are choice-free (1 axiom-free, 20 \texttt{[propext]}, 12 \texttt{[propext, Quot.sound]}), and 36 use \texttt{[propext, Classical.\allowbreak choice, Quot.\allowbreak sound]} (0 \texttt{sorryAx}, 0 \texttt{native\_decide}; \texttt{Nat.bitwise} depends on \texttt{[propext]} in Lean~4.36.0).
+Across all 83 positive theorems under Lean~4.36.0, 1 is strictly axiom-free (\texttt{DualBentK4.\allowbreak dual\_\allowbreak bent\_\allowbreak table\_\allowbreak 56b\_\allowbreak symmetric}), \textbf{47 are choice-free} (1 axiom-free, 21 \texttt{[propext]}, 25 \texttt{[propext, Quot.sound]}), and 36 use \texttt{[propext, Classical.\allowbreak choice, Quot.\allowbreak sound]} (0 \texttt{sorryAx}, 0 \texttt{native\_decide}; \texttt{Nat.bitwise} depends on \texttt{[propext]} in Lean~4.36.0).
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -238,8 +297,8 @@ Across all 69 positive theorems under Lean~4.36.0, 1 is strictly axiom-free (\te
 \begin{naturemethods}
 \begin{jdreportingcard}
   \jdreportrow{Hardware}{AMD Ryzen~7~9800X3D (\texttt{AVX-512+GFNI+VBMI}, 96\,MiB V-Cache) \& RTX~4070~Ti~SUPER (\texttt{sm\_89}).}
-  \jdreportrow{Lean~4.36.0}{69 \texttt{Init}-only thms (1 axiom-free, 33 choice-free, 36 classical; 0 \texttt{sorryAx}) + 5 neg.\ gates.}
-  \jdreportrow{SMT \& Parity}{Z3 \texttt{unsat} GFNI/\texttt{lop3} + 9 V4 CUDA proofs; 42/42 zero-spill V4 kernels; $2^{24}$ Golay BDD; 0 ULP AVX-512.}
+  \jdreportrow{Lean~4.36.0}{83 \texttt{Init}-only thms (1 axiom-free, 47 choice-free, 36 classical; 0 \texttt{sorryAx}) + 6 neg.\ gates.}
+  \jdreportrow{SMT \& Parity}{Z3 \texttt{unsat} GFNI/\texttt{lop3} + 9 V4 CUDA proofs; 82/82 V5 + 42/42 V4 zero-spill; 0.0 MMA err; 57-cfg CPU V4.}
   \jdreportrow{Falsification}{91 pre-registered LLM PTQ runs (\texttt{GO=0, PIVOT=9, KILL=82}) archived transparently.}
 \end{jdreportingcard}
 
