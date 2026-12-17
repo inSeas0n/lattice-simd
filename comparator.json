@@ -1,0 +1,68 @@
+{
+  "schema_version": "palomar-comparator-v1",
+  "challenge_module": "Challenge",
+  "solution_module": "LatticeSimd",
+  "theorem_names": [
+    "BW16Proof.bw16_quarter_trellis_exact",
+    "BW16Proof.bw16_min_norm_ge_8",
+    "BW16Proof.bw16_min_norm_sharp",
+    "Leech24Proof.h6_mds_and_self_dual",
+    "Leech24Proof.leech24_pair_sum_diff_even",
+    "Leech24Proof.leech24_even_min_norm_ge_32",
+    "Leech24Proof.leech24_odd_min_norm_ge_32",
+    "Leech24Proof.d6_parity_lower_bound",
+    "Leech24Proof.d6_parity_achievable",
+    "GFNI_Leech_Proof.gf2p8AffineByte_xor",
+    "GFNI_Leech_Proof.golaySyndromeGFNI_xor",
+    "GFNI_Leech_Proof.golayDualP_xor",
+    "GFNI_Leech_Proof.golay_dmin8_disjoint_spheres_and_wt4_detect",
+    "GFNI_Leech_Proof.leech24_packing_ball_unique_optimal",
+    "Alien_Superopt_Proof.ternlog_foldImm8_sound",
+    "Alien_Superopt_Proof.evalLinGates_xor",
+    "Alien_Superopt_Proof.golay_2x_five_value_norm_lattice",
+    "Alien_Superopt_Proof.leech_shape3_constant_norm32_and_linear_dot",
+    "DualBentK4.dual_bent_table_56b_symmetric",
+    "DualBentK4.invSkew4_card",
+    "DualBentK4.histogram_pv_exact",
+    "RmsRescaling.double_quant_nsr_strict",
+    "RmsRescaling.mse_rms_lt_unbiased",
+    "RmsRescaling.kkt_asymmetric_rate_dominance",
+    "Cuda_V4_Trellis_Proof.v4_half_shift_duality",
+    "Cuda_V4_Trellis_Proof.v4_four_reg_dp_pack_non_bleed",
+    "Cuda_V4_Trellis_Proof.v4_p4_tropical_merge_exact",
+    "Cuda_V4_Trellis_Proof.v4_g24_kasami_dual_inverse_and_all_4096_syndromes"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true,
+  "lake_dir": "proofs/lean",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "challenge_file": "proofs/lean/Challenge.lean",
+  "comparator_hash": "128d51a3ddde5cadc6f4eefe33c3cb7abdd686bab6fc722c2fc6aa79fd5f28ef",
+  "file_sha256": {
+    "proofs/lean/Challenge.lean": "8961f83f47f8507603ade82881290137d58bdf4f8ceb918d66354593569bd66a",
+    "proofs/lean/LatticeSimd.lean": "856ea66742070db76465ba8e92001df1d856730089f630c531761fde5092b613",
+    "proofs/lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "proofs/lean/lakefile.toml": "185723444427059371827f4a771324e71ffe59b6980f4baf2b9b7aaec8685a9c",
+    "proofs/lean/lake-manifest.json": "7c6ea61ac3b76647708f2aaeb83017b65fc49fa05f15b5db6a68fa0261378b65"
+  },
+  "paranoid_kernel_receipt": {
+    "lean_check_level": "KERNEL_PARANOID",
+    "kernels_passed": [
+      "con-leche",
+      "con-ron",
+      "lean-kernel-challenge",
+      "leanchecker-paranoid",
+      "nanoda_bin"
+    ],
+    "kernels_skipped": [
+      "lean4lean:incompatible_olean_header_v4.36.0"
+    ],
+    "paranoid_theorems_checked": 28,
+    "note": "100% Pure-Init Lean 4.36.0 (0 Mathlib, 0 sorryAx, 0 native_decide; 1 zero-axiom, 3 propext-only, 7 in {propext, Quot.sound}, 17 <= {propext, Classical.choice, Quot.sound}); full NDJSON export of all 28 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "verify_command": "agy-verify publish-audit --repos lattice-simd --paranoid --palomar-ready --pretty"
+  }
+}

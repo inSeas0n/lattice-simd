@@ -19,3 +19,5 @@ paper/*.blg
 paper/*.log
 paper/*.out
 paper/*.pdf
+.lake/
+proofs/lean/.lake/

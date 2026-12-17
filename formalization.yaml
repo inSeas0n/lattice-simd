@@ -1,0 +1,374 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "lattice-simd: Bare-Metal Exact-Integer Nested Voronoi (E8, BW16, Leech24), Alien-Silicon GFNI/lop3 Superoptimization, and SphereLUT Quantization Kernels with Lean 4.36.0 & Z3 Verification"
+  description: >-
+    Pure Init-only Lean 4 (v4.36.0, 0 Mathlib) formalization proving the core mathematical,
+    coding-theoretic, bit-packing, tropical-trellis, and rate-distortion invariants across all
+    seven untouched proof modules (28 curated headline theorems in proofs/lean/Challenge.lean,
+    69 printed headline theorems and 162 total positive theorems across 9 positive Lean files):
+    Barnes-Wall BW16 RM(1,4) quarter-trellis bijection and universal min-norm >= 8 with sharp
+    witness; Hexacode H6 [6,3,4] MDS Hermitian self-duality, universal Leech Lambda_24 parity
+    halving, even/odd no-roots ||v||^2 >= 32, and exact D6 top-parity optimality; Zen 5 GFNI
+    vgf2p8affineqb / Golay G24 syndrome / dual-P F2-linearity, d_min = 8 sphere disjointness,
+    and universal Cauchy-Schwarz packing-ball unique optimality; Alien-Silicon lop3/vpternlogd
+    zero-NOT foldImm8 soundness, arbitrary linear-SLP XOR homomorphism, 2xGolay 5-value norm
+    lattice, and Leech-Shape3 norm-32 linear dot; 56-byte Dual-Bent Kerdock K(4) symmetry,
+    28 invertible 4x4 skew-symmetric F2 matrices, and arbitrary-length codebook-histogram P@V
+    exactness; double-quantized strict NSR excess, strict MSE_RMS < MSE_Unbiased ordering, and
+    KKT asymmetric rate dominance; and V4 sm_89 CUDA half-shift duality, 4-register bit-packed
+    DP non-bleed, 3-pair P4 tropical XOR-convolution exactness, and universal G24 Kasami dual
+    inverse with all-4,096 syndrome soundness and weight-<=3 BDD recovery. Restated and
+    axiom-pinned in proofs/lean/Challenge.lean (28 audited theorems, strictly <= {propext,
+    Classical.choice, Quot.sound} with 1 zero-axiom, 3 propext-only, and 7 [propext, Quot.sound];
+    0 sorryAx, 0 native_decide), independently replayed end-to-end across 5 kernels (Lean 4.36.0,
+    leanchecker-paranoid, nanoda_bin, con-leche, con-ron) and paired with 5 mandatory failing
+    negative soundness gates (proofs/lean/*Neg.lean).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "(MIT OR Apache-2.0) AND CC0-1.0"
+
+classification:
+  arxiv:
+    - "cs.AR"
+    - "cs.DC"
+    - "cs.LO"
+    - "cs.IT"
+  msc2020:
+    - "52C17"
+    - "94B05"
+    - "68V15"
+    - "11H31"
+
+sources:
+  - title: "lattice-simd: Bare-Metal Exact-Integer Nested Voronoi (E8, BW16, Leech24), Alien-Silicon GFNI/lop3 Superoptimization, and SphereLUT Quantization Kernels with Lean 4.36.0 & Z3 Verification"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25322631"
+    type: "article"
+    location: "Section 5 (Machine-Checked Formal Verification, Proposition 1, and docs/PROOFS.md)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Concept DOI: https://doi.org/10.5281/zenodo.25025977; manuscript source at paper/main.tex."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent exact-integer lattice quantization, GFNI/lop3 superoptimization,
+      and CUDA trellis verification development using Pure-Init Lean 4.36.0 with zero Mathlib.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.36.0 Lake build, #guard_msgs exact axiom pinning, 5/5 failing negative soundness gates, Z3 unsat equivalence checks, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.36.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.36.0 theorems,
+    negative soundness gates, Z3 equivalence proofs, and independent external kernel replays
+    (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently machine-checked.
+    Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or
+    officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature
+    Portfolio.
+
+status:
+  scope: >-
+    Covers 9 positive Pure-Init Lean 4.36.0 files in proofs/lean/ (7 untouched core proof modules:
+    BW16LatticeProof.lean, Leech24LatticeProof.lean, LeechGolayGFNIProof.lean,
+    AlienSuperoptProof.lean, DualBentK4Proof.lean, RmsRescalingProof.lean, and
+    CudaV4TrellisProof.lean; plus LatticeSimd.lean umbrella and Challenge.lean; 69 printed
+    headline theorems and 162 total positive theorems, 0 sorry, 0 Mathlib) and 5 mandatory failing
+    negative soundness gates (BW16LatticeNeg.lean, Leech24LatticeNeg.lean,
+    LeechGolayGFNINeg.lean, AlienSuperoptNeg.lean, CudaV4TrellisNeg.lean). The minimal-import
+    proofs/lean/Challenge.lean audits 28 curated headline theorems across all seven proof modules
+    (1 zero-axiom, 3 propext-only, 7 in {propext, Quot.sound}, 17 in {propext, Classical.choice,
+    Quot.sound}; 0 sorryAx, 0 native_decide).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  lean_toolchain: "leanprover/lean4:v4.36.0"
+  challenge_file: "proofs/lean/Challenge.lean"
+  verification_command: "cd proofs/lean && lake build && lake env lean -D warningAsError=true -D warn.sorry=true Challenge.lean && agy-verify publish-audit --repos lattice-simd --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "BW16Proof.bw16_quarter_trellis_exact"
+      file: "proofs/lean/BW16LatticeProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BW16Proof.bw16_min_norm_ge_8"
+      file: "proofs/lean/BW16LatticeProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BW16Proof.bw16_min_norm_sharp"
+      file: "proofs/lean/BW16LatticeProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Leech24Proof.h6_mds_and_self_dual"
+      file: "proofs/lean/Leech24LatticeProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "Leech24Proof.leech24_pair_sum_diff_even"
+      file: "proofs/lean/Leech24LatticeProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Leech24Proof.leech24_even_min_norm_ge_32"
+      file: "proofs/lean/Leech24LatticeProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Leech24Proof.leech24_odd_min_norm_ge_32"
+      file: "proofs/lean/Leech24LatticeProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Leech24Proof.d6_parity_lower_bound"
+      file: "proofs/lean/Leech24LatticeProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Leech24Proof.d6_parity_achievable"
+      file: "proofs/lean/Leech24LatticeProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "GFNI_Leech_Proof.gf2p8AffineByte_xor"
+      file: "proofs/lean/LeechGolayGFNIProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "GFNI_Leech_Proof.golaySyndromeGFNI_xor"
+      file: "proofs/lean/LeechGolayGFNIProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "GFNI_Leech_Proof.golayDualP_xor"
+      file: "proofs/lean/LeechGolayGFNIProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "GFNI_Leech_Proof.golay_dmin8_disjoint_spheres_and_wt4_detect"
+      file: "proofs/lean/LeechGolayGFNIProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "GFNI_Leech_Proof.leech24_packing_ball_unique_optimal"
+      file: "proofs/lean/LeechGolayGFNIProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Alien_Superopt_Proof.ternlog_foldImm8_sound"
+      file: "proofs/lean/AlienSuperoptProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Alien_Superopt_Proof.evalLinGates_xor"
+      file: "proofs/lean/AlienSuperoptProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "Alien_Superopt_Proof.golay_2x_five_value_norm_lattice"
+      file: "proofs/lean/AlienSuperoptProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Alien_Superopt_Proof.leech_shape3_constant_norm32_and_linear_dot"
+      file: "proofs/lean/AlienSuperoptProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "DualBentK4.dual_bent_table_56b_symmetric"
+      file: "proofs/lean/DualBentK4Proof.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "DualBentK4.invSkew4_card"
+      file: "proofs/lean/DualBentK4Proof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "DualBentK4.histogram_pv_exact"
+      file: "proofs/lean/DualBentK4Proof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "RmsRescaling.double_quant_nsr_strict"
+      file: "proofs/lean/RmsRescalingProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "RmsRescaling.mse_rms_lt_unbiased"
+      file: "proofs/lean/RmsRescalingProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "RmsRescaling.kkt_asymmetric_rate_dominance"
+      file: "proofs/lean/RmsRescalingProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Cuda_V4_Trellis_Proof.v4_half_shift_duality"
+      file: "proofs/lean/CudaV4TrellisProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Cuda_V4_Trellis_Proof.v4_four_reg_dp_pack_non_bleed"
+      file: "proofs/lean/CudaV4TrellisProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Cuda_V4_Trellis_Proof.v4_p4_tropical_merge_exact"
+      file: "proofs/lean/CudaV4TrellisProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Cuda_V4_Trellis_Proof.v4_g24_kasami_dual_inverse_and_all_4096_syndromes"
+      file: "proofs/lean/CudaV4TrellisProof.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    All 28 audited headline theorems in proofs/lean/Challenge.lean are 100% Pure-Init Lean
+    4.36.0 (0 Mathlib, 0 sorryAx, 0 native_decide), with 1 zero-axiom theorem, 3 propext-only
+    theorems, 7 theorems in {propext, Quot.sound}, and 17 theorems in {propext, Classical.choice,
+    Quot.sound} via standard Init tactics (omega, grind, simp, decide) in the untouched published
+    v1.1.0 proof modules. Additional exhaustive finite checks in the untouched modules (4,096-syndrome
+    Chase-1 G23 recovery, 16,384-line Dual-Bent K(4) table verification, and 24x24 HNF similarity
+    identities) are compiled and verified by lake build and verify_lattice_simd.py --check-lean
+    while omitted from Challenge.lean NDJSON export to keep all 5 external kernel replays fast
+    (~11s total). Z3 unsat equivalence proofs for evolutionary SLPs and V4 CUDA trellis circuits
+    are verified separately by verify_lattice_simd.py and proofs/z3/, while empirical Zen 5
+    AVX-512+GFNI+VBMI and sm_89 CUDA throughput benchmarks and Stage 2 LLM PTQ falsification tables
+    in benchmarks/ are SHA-256 pinned and not claimed as Lean theorems.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Verified end-to-end via Pure-Init Lean 4.36.0 Lake build (28 jobs, 0 sorry), strict
+    proofs/lean/Challenge.lean #guard_msgs exact axiom pinning (28/28 theorems <= {propext,
+    Classical.choice, Quot.sound}), isolated out-of-repo T2-HN1 custom-axiom pollution rejection
+    test, 5/5 mandatory failing negative soundness gates (BW16LatticeNeg.lean,
+    Leech24LatticeNeg.lean, LeechGolayGFNINeg.lean, AlienSuperoptNeg.lean, CudaV4TrellisNeg.lean),
+    full CPU-only verify_lattice_simd.py + ruff + pytest suite (0 B GPU), and agy-verify
+    publish-audit --repos lattice-simd --paranoid --palomar-ready --check-ux --check-git-hygiene
+    passing all 5 kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche,
+    con-ron).
+
+alignment:
+  namespace: "LatticeSimd"
+  statements:
+    - source: "Paper Section 2 (Pillar 1: BW16 RM(1,4) Quarter-Trellis & Universal Minimum Norm >= 8)"
+      lean: "BW16Proof.{bw16_quarter_trellis_exact,bw16_min_norm_ge_8,bw16_min_norm_sharp}"
+      file: "proofs/lean/BW16LatticeProof.lean"
+      status: "Proved"
+    - source: "Paper Section 2 & Proposition 1 (Pillar 1: Hexacode H6 MDS, Leech Lambda_24 Parity-Halving, No-Roots >= 32 & D6 Top-Parity Optimality)"
+      lean: "Leech24Proof.{h6_mds_and_self_dual,leech24_pair_sum_diff_even,leech24_even_min_norm_ge_32,leech24_odd_min_norm_ge_32,d6_parity_lower_bound,d6_parity_achievable}"
+      file: "proofs/lean/Leech24LatticeProof.lean"
+      status: "Proved"
+    - source: "Paper Section 3 (Pillar 2: Zen 5 GFNI vgf2p8affineqb / Golay G24 F2-Linearity, d_min=8 Sphere Disjointness & Leech Packing-Ball Exactness)"
+      lean: "GFNI_Leech_Proof.{gf2p8AffineByte_xor,golaySyndromeGFNI_xor,golayDualP_xor,golay_dmin8_disjoint_spheres_and_wt4_detect,leech24_packing_ball_unique_optimal}"
+      file: "proofs/lean/LeechGolayGFNIProof.lean"
+      status: "Proved"
+    - source: "Paper Section 3 (Pillar 2: Alien-Silicon lop3/vpternlogd Zero-NOT Folding, Linear-SLP Homomorphism, 2xGolay 5-Value Lattice & Leech-Shape3)"
+      lean: "Alien_Superopt_Proof.{ternlog_foldImm8_sound,evalLinGates_xor,golay_2x_five_value_norm_lattice,leech_shape3_constant_norm32_and_linear_dot}"
+      file: "proofs/lean/AlienSuperoptProof.lean"
+      status: "Proved"
+    - source: "Paper Section 4 (Pillar 3: 56-Byte Dual-Bent Kerdock K(4) Symmetry, 28 Invertible Skew-4 Matrices & Codebook-Histogram P@V Exactness)"
+      lean: "DualBentK4.{dual_bent_table_56b_symmetric,invSkew4_card,histogram_pv_exact}"
+      file: "proofs/lean/DualBentK4Proof.lean"
+      status: "Proved"
+    - source: "Paper Section 4 (Pillar 3: Double-Quantized Strict NSR Excess, MSE_RMS < MSE_Unbiased & KKT Asymmetric Rate Dominance)"
+      lean: "RmsRescaling.{double_quant_nsr_strict,mse_rms_lt_unbiased,kkt_asymmetric_rate_dominance}"
+      file: "proofs/lean/RmsRescalingProof.lean"
+      status: "Proved"
+    - source: "Paper Sections 2 & 5 (V4 sm_89 CUDA Half-Shift Duality, 4-Register DP Packing Non-Bleed, P4 Tropical Merge & Universal G24 Kasami BDD)"
+      lean: "Cuda_V4_Trellis_Proof.{v4_half_shift_duality,v4_four_reg_dp_pack_non_bleed,v4_p4_tropical_merge_exact,v4_g24_kasami_dual_inverse_and_all_4096_syndromes}"
+      file: "proofs/lean/CudaV4TrellisProof.lean"
+      status: "Proved"

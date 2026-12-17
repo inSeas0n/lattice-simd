@@ -1,0 +1,40 @@
+name = "lattice_simd"
+version = "0.1.0"
+defaultTargets = [
+  "BW16LatticeProof",
+  "Leech24LatticeProof",
+  "LeechGolayGFNIProof",
+  "AlienSuperoptProof",
+  "DualBentK4Proof",
+  "RmsRescalingProof",
+  "CudaV4TrellisProof",
+  "LatticeSimd",
+  "Challenge"
+]
+
+[[lean_lib]]
+name = "BW16LatticeProof"
+
+[[lean_lib]]
+name = "Leech24LatticeProof"
+
+[[lean_lib]]
+name = "LeechGolayGFNIProof"
+
+[[lean_lib]]
+name = "AlienSuperoptProof"
+
+[[lean_lib]]
+name = "DualBentK4Proof"
+
+[[lean_lib]]
+name = "RmsRescalingProof"
+
+[[lean_lib]]
+name = "CudaV4TrellisProof"
+
+[[lean_lib]]
+name = "LatticeSimd"
+
+[[lean_lib]]
+name = "Challenge"

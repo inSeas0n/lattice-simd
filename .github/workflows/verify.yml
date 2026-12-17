@@ -32,3 +32,10 @@ jobs:
         run: uv run python verify_lattice_simd.py --check-sha256 --check-lean
       - name: Run pytest suite
         run: uv run pytest tests/ -q
+      - name: Verify Lean 4.36.0 Lake package and Palomar Challenge.lean
+        env:
+          ELAN_NO_UPDATE: "1"
+        run: |
+          cd proofs/lean
+          lake build
+          lake env lean -D warningAsError=true -D warn.sorry=true Challenge.lean
