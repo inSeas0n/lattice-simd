@@ -1034,14 +1034,18 @@ private theorem findRowLe2_complete (f : Nat → Nat) (s : Nat) :
 
 private theorem g24_wt123_min_dist :
     allLt 12 (fun i =>
-      (decide (8 ≤ 1 + popcnt12 (g24PRow i))) &&
-      (decide (8 ≤ 1 + popcnt12 (g24PTRow i))) &&
+      let pi := g24PRow i
+      let pti := g24PTRow i
+      (decide (8 ≤ 1 + popcnt12 pi)) &&
+      (decide (8 ≤ 1 + popcnt12 pti)) &&
       allLt i (fun j =>
-        (decide (8 ≤ 2 + popcnt12 (g24PRow i ^^^ g24PRow j))) &&
-        (decide (8 ≤ 2 + popcnt12 (g24PTRow i ^^^ g24PTRow j))) &&
+        let pij := pi ^^^ g24PRow j
+        let ptij := pti ^^^ g24PTRow j
+        (decide (8 ≤ 2 + popcnt12 pij)) &&
+        (decide (8 ≤ 2 + popcnt12 ptij)) &&
         allLt j (fun k =>
-          (decide (8 ≤ 3 + popcnt12 (g24PRow i ^^^ g24PRow j ^^^ g24PRow k))) &&
-          (decide (8 ≤ 3 + popcnt12 (g24PTRow i ^^^ g24PTRow j ^^^ g24PTRow k)))))) = true := by
+          (decide (8 ≤ 3 + popcnt12 (pij ^^^ g24PRow k))) &&
+          (decide (8 ≤ 3 + popcnt12 (ptij ^^^ g24PTRow k)))))) = true := by
   decide
 
 private theorem g24_half_min_dist (x : Nat) (hx : x < 4096) (hne : x ≠ 0) (hle : popcnt12 x ≤ 3) :
@@ -1185,13 +1189,19 @@ private theorem popcnt12_eq_one_exists {x : Nat} (hx : x < 4096) (h1 : popcnt12 
     exact ⟨i, hdesc.1, by simpa [Nat.xor_zero] using hx_id⟩
   | [] | _ :: _ :: _ => rw [hl] at hlen; simp at hlen
 
+private theorem pack24_lt {a b : Nat} (ha : a < 4096) (hb : b < 4096) :
+    (a ||| (b <<< 12)) < 16777216 := by
+  rw [add_mul_pow_eq_or (k := 12) ha]
+  omega
+
 private theorem kasamiDecodeSyndrome_sound (s : Nat) (hs : s < 4096) :
-    synOfErr24 (kasamiDecodeSyndrome s) = s := by
+    kasamiDecodeSyndrome s < 16777216 ∧ synOfErr24 (kasamiDecodeSyndrome s) = s := by
   dsimp only [kasamiDecodeSyndrome]
-  have hshift_zero : ∀ b, b < 4096 → synOfErr24 (b <<< 12) = b := fun b hb => by
-    have h := synOfErr24_pack 0 b (by omega) hb
-    simp only [Nat.zero_or, show mulMat12PT 0 = 0 by decide, Nat.zero_xor] at h
-    exact h
+  have hshift_zero : ∀ b, b < 4096 → (b <<< 12) < 16777216 ∧ synOfErr24 (b <<< 12) = b := fun b hb => by
+    have hlt := pack24_lt (a := 0) (by omega) hb
+    have hsyn := synOfErr24_pack 0 b (by omega) hb
+    simp only [Nat.zero_or, show mulMat12PT 0 = 0 by decide, Nat.zero_xor] at hlt hsyn
+    exact ⟨hlt, hsyn⟩
   have hshift_one : ∀ j, 1 <<< (12 + j) = (1 <<< j) <<< 12 := fun j => by
     rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, Nat.shiftLeft_eq, Nat.add_comm 12 j, Nat.pow_add, Nat.mul_assoc]
   have hbit_lt : ∀ i, i < 12 → (1 <<< i) < 4096 := fun i hi => by
@@ -1207,26 +1217,31 @@ private theorem kasamiDecodeSyndrome_sound (s : Nat) (hs : s < 4096) :
       have hs2 : mulMat12P s < 4096 := mulMat12P_lt s
       have h := synOfErr24_pack (mulMat12P s) 0 hs2 (by omega)
       simp only [Nat.zero_shiftLeft, Nat.or_zero, Nat.xor_zero] at h
-      rw [h, mulMat12PT_mulMat12P s hs]
+      exact ⟨by omega, by rw [h, mulMat12PT_mulMat12P s hs]⟩
     · simp only [hle2, ↓reduceIte]
       cases h1 : findRowLe2 g24PRow s 12 with
       | some i =>
         dsimp only
         have hi : i < 12 := (findRowLe2_sound _ _ _ _ h1).1
-        have h := synOfErr24_pack (1 <<< i) (s ^^^ g24PRow i) (hbit_lt i hi) (xor_lt_4096 hs (g24PRow_lt hi))
-        rw [h, mulMat12PT_basis hi, Nat.xor_comm s (g24PRow i), ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+        have hlo : (1 <<< i) < 4096 := hbit_lt i hi
+        have hhi : (s ^^^ g24PRow i) < 4096 := xor_lt_4096 hs (g24PRow_lt hi)
+        have h := synOfErr24_pack (1 <<< i) (s ^^^ g24PRow i) hlo hhi
+        exact ⟨pack24_lt hlo hhi,
+          by rw [h, mulMat12PT_basis hi, Nat.xor_comm s (g24PRow i), ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]⟩
       | none =>
         cases h2 : findRowLe2 g24PTRow (mulMat12P s) 12 with
         | some j =>
           dsimp only
           have hj : j < 12 := (findRowLe2_sound _ _ _ _ h2).1
           have hs2 : mulMat12P s < 4096 := mulMat12P_lt s
+          have hlo : (mulMat12P s ^^^ g24PTRow j) < 4096 := xor_lt_4096 hs2 (g24PTRow_lt hj)
+          have hhi : (1 <<< j) < 4096 := hbit_lt j hj
           rw [hshift_one j]
-          have h := synOfErr24_pack (mulMat12P s ^^^ g24PTRow j) (1 <<< j)
-            (xor_lt_4096 hs2 (g24PTRow_lt hj)) (hbit_lt j hj)
+          have h := synOfErr24_pack (mulMat12P s ^^^ g24PTRow j) (1 <<< j) hlo hhi
           have hpt_row : mulMat12PT (g24PTRow j) = 1 <<< j := by
-            rw [← mulMat12P_basis hj, mulMat12PT_mulMat12P (1 <<< j) (hbit_lt j hj)]
-          rw [h, mulMat12PT_xor, mulMat12PT_mulMat12P s hs, hpt_row, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
+            rw [← mulMat12P_basis hj, mulMat12PT_mulMat12P (1 <<< j) hhi]
+          exact ⟨pack24_lt hlo hhi,
+            by rw [h, mulMat12PT_xor, mulMat12PT_mulMat12P s hs, hpt_row, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]⟩
         | none =>
           dsimp only
           exact hshift_zero s hs
@@ -1318,7 +1333,8 @@ private theorem kasamiDecodeSyndrome_exact_wt_le3 (eL eR : Nat) (heL : eL < 4096
     1. `g24PRow` and `g24PTRow` are exact `F2` transposes.
     2. Universal `F2` mutual inverse `P * P^T = I_12` and `P^T * P = I_12` across ALL 4,096 12-bit vectors
        (proved algebraically from `F2`-linearity and the 12 basis vectors), plus exact basis-column maps.
-    3. Universal zero-syndrome soundness across ALL 4,096 12-bit syndromes (`∀ s < 4096`, all Kasami branches).
+    3. Universal 24-bit output bound and zero-syndrome soundness across ALL 4,096 12-bit syndromes
+       (`∀ s < 4096, kasamiDecodeSyndrome s < 16777216 ∧ synOfErr24 (kasamiDecodeSyndrome s) = s`, all Kasami branches).
     4. Universal `d_min(G24) >= 8` minimum distance & exact weight-<=3 BDD recovery across all 2,325
        error patterns (`popcnt12 eL + popcnt12 eR <= 3`). -/
 theorem v4_g24_kasami_dual_inverse_and_all_4096_syndromes :
@@ -1327,7 +1343,7 @@ theorem v4_g24_kasami_dual_inverse_and_all_4096_syndromes :
         (((g24PRow i >>> j) &&& 1) == ((g24PTRow j >>> i) &&& 1)))) = true) ∧
     (∀ v : Nat, v < 4096 → mulMat12P (mulMat12PT v) = v ∧ mulMat12PT (mulMat12P v) = v) ∧
     (∀ i : Nat, i < 12 → mulMat12PT (1 <<< i) = g24PRow i ∧ mulMat12P (1 <<< i) = g24PTRow i) ∧
-    (∀ s : Nat, s < 4096 → synOfErr24 (kasamiDecodeSyndrome s) = s) ∧
+    (∀ s : Nat, s < 4096 → kasamiDecodeSyndrome s < 16777216 ∧ synOfErr24 (kasamiDecodeSyndrome s) = s) ∧
     (∀ eL eR : Nat, eL < 4096 → eR < 4096 → popcnt12 eL + popcnt12 eR ≤ 3 →
       kasamiDecodeSyndrome (synOfErr24 (eL ||| (eR <<< 12))) = eL ||| (eR <<< 12)) := by
   refine ⟨by decide, ?_, ?_, ?_, ?_⟩

@@ -18,6 +18,8 @@ import json
 import os
 import re
 import subprocess
+import threading
+import time
 from pathlib import Path
 
 import numpy as np
@@ -518,7 +520,11 @@ def verify_benchmarks_and_audit(root: Path) -> None:
     )
 
 
-def verify_lean_proofs(root: Path) -> None:
+ALLOWED_LEAN_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
+FORBIDDEN_LEAN_TOKENS = ("sorryAx", "Lean.ofReduceBool", "Lean.ofReduceNat", "Lean.trustCompiler", "native_decide")
+
+
+def verify_lean_proofs(root: Path, max_workers: int | None = None) -> None:
     lean_dir = root / "proofs" / "lean"
     pos_files = [
         ("BW16LatticeProof.lean", 7),
@@ -536,8 +542,6 @@ def verify_lean_proofs(root: Path) -> None:
         "AlienSuperoptNeg.lean",
         "CudaV4TrellisNeg.lean",
     ]
-    def _run_lean(fname: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(["lean", str(lean_dir / fname)], capture_output=True, text=True, check=False)
 
     # Schedule heaviest Lean proofs first for minimal makespan while preserving deterministic output order.
     heavy_first = [
@@ -547,9 +551,40 @@ def verify_lean_proofs(root: Path) -> None:
         "Leech24LatticeProof.lean",
     ]
     all_files = [fname for fname, _ in pos_files] + neg_files
+    for fname in all_files:
+        assert (lean_dir / fname).is_file(), f"Missing Lean proof file: {lean_dir / fname}"
+
     schedule_order = [f for f in heavy_first if f in all_files] + [f for f in all_files if f not in heavy_first]
-    max_workers = min(6, os.cpu_count() or 4)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+    workers = min(6, os.cpu_count() or 4) if max_workers is None else max_workers
+
+    abort = threading.Event()
+    proc_lock = threading.Lock()
+    active_procs: set[subprocess.Popen[str]] = set()
+
+    def _run_lean(fname: str) -> subprocess.CompletedProcess[str]:
+        cmd = ["lean", str(lean_dir / fname)]
+        with proc_lock:
+            if abort.is_set():
+                return subprocess.CompletedProcess(cmd, -1, "", "aborted")
+            proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            active_procs.add(proc)
+        try:
+            stdout, stderr = proc.communicate()
+            return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+        finally:
+            with proc_lock:
+                active_procs.discard(proc)
+
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=workers)
+    futures: dict[str, concurrent.futures.Future[subprocess.CompletedProcess[str]]] = {}
+    try:
         futures = {fname: pool.submit(_run_lean, fname) for fname in schedule_order}
 
         total_thms = 0
@@ -557,9 +592,15 @@ def verify_lean_proofs(root: Path) -> None:
             proc = futures[fname].result()
             assert proc.returncode == 0, f"Positive Lean proof {fname} failed:\n{proc.stdout}\n{proc.stderr}"
             combined = proc.stdout + "\n" + proc.stderr
-            for bad in ("sorryAx", "Lean.ofReduceBool", "native_decide"):
+            for bad in FORBIDDEN_LEAN_TOKENS:
                 assert bad not in combined, f"Forbidden axiom {bad} in {fname}!"
-            cnt = len(re.findall(r"(depends on axioms:|does not depend on any axioms)", combined))
+            axiom_blocks = re.findall(r"depends on axioms:\s*\[([^\]]*)\]", combined, flags=re.DOTALL)
+            for block in axiom_blocks:
+                axioms = [ax.strip() for ax in block.split(",") if ax.strip()]
+                unknown = [ax for ax in axioms if ax not in ALLOWED_LEAN_AXIOMS]
+                assert not unknown, f"Disallowed/custom axioms {unknown} in {fname}!"
+            free_cnt = len(re.findall(r"does not depend on any axioms", combined))
+            cnt = len(axiom_blocks) + free_cnt
             assert cnt == exp_cnt, f"{fname}: expected {exp_cnt} #print axioms lines, got {cnt}"
             total_thms += cnt
             print(f"[Lean POS] {fname:28s}: rc=0, {cnt:2d} theorems, 0 sorryAx, 0 native_decide")
@@ -568,6 +609,31 @@ def verify_lean_proofs(root: Path) -> None:
             proc = futures[fname].result()
             assert proc.returncode != 0, f"Negative Lean gate {fname} UNEXPECTEDLY SUCCEEDED!"
             print(f"[Lean NEG] {fname:28s}: rc={proc.returncode} (rejected as required)")
+    except BaseException:
+        with proc_lock:
+            abort.set()
+            procs_to_stop = list(active_procs)
+        for fut in futures.values():
+            fut.cancel()
+        for proc in procs_to_stop:
+            try:
+                proc.terminate()
+            except OSError:
+                pass
+        deadline = time.monotonic() + 2.0
+        for proc in procs_to_stop:
+            remaining = max(0.0, deadline - time.monotonic())
+            try:
+                proc.wait(timeout=remaining)
+            except subprocess.TimeoutExpired:
+                try:
+                    proc.kill()
+                    proc.wait(timeout=1.0)
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+        raise
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
 
     print(f"[Lean ALL] Verified {total_thms} positive theorems + {len(neg_files)} negative gates cleanly.")
 
