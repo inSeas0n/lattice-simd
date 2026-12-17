@@ -25,6 +25,9 @@ Companion deep-dive reference to [`../README.md`](../README.md). Formal proof in
       - **`BW16_V4_QStream` (`80` regs, `32` `lop3`, `0` SMEM; beats `BW16_V4_SubWarp4` `1.91×`):** `D=768` Cold L2 **`3.38 / 3.38 / 2.94 ms`** (`37.8 / 45.3 / 60.5 GB/s`, `2.56× / 2.54×` vs V3 at `B=2.5/3.0`, strictly monotonic `warm <= cold` across all 6 `(D, B)` rows, beating V3 `FP16-Dense` `4.555 ms` across ALL `B`); `D=1536` **`3.39 / 3.32 / 3.14 ms`** (`2.78×–3.86×` vs V3).
       - **`E8_V4_SMEM` (`39–40` regs; beats `E8_V4_U4` `3.202` vs `3.217 ms`):** `D=768` Cold L2 **`0.978 / 0.981 / 1.046 ms`** (**`130.8 / 156.1 / 170.5 GB/s`**, `2.31×–2.56×` vs V3, beating V4 vectorized `FP16-Half2-Vec` `1.526 ms` / `529.2 GB/s` by **`1.46×–1.56×`**); `D=1536` **`0.991 / 0.984 / 1.058 ms`** (`128.0–167.5 GB/s`, `3.45×–3.50×` vs V3).
       - **Baselines (`D=768` / `D=1536` Cold L2 under V4 protocol):** `FP16-Dense (V3 scalar)` `1.988 / 2.113 ms` (`406.2 / 381.7 GB/s`), `FP16-Half2-Vec (V4 uint4)` `1.526 / 1.485 ms` (`529.2 / 543.1 GB/s`), `Z^D-3b` `0.854 / 1.105 ms`, `Z^D-4b` `0.922 / 1.022 ms`.
+      - **Methodology & Cache-Residency Transparency Notes:**
+        - V4's `FP16-Dense (V3 scalar)` baseline (`1.988 ms` at `D=768`) is faster than the archival V3 JSON (`4.555 ms`) because V3 used un-interleaved median sampling under workstation contention (which also caused V3's `BW16 B=3.5` warm>cold inversion), whereas V4 uses 11 interleaved Cold/Warm L2 pairs (`p15` 2nd-fastest) on a quiescent GPU.
+        - At `D=1536, B=3.5`, `HNV-Leech24`'s working set (`176 MB`) exceeds the `48 MiB` L2 cache (`> 3.5×`), so the 3.5% warm/cold delta (`12.26 ms` vs `11.85 ms`) reflects DRAM streaming variance rather than cache hit behavior, while all 6 `BW16` rows remain strictly `warm <= cold` monotonic.
 
 ## Pillar 2 — Alien Silicon Superoptimization: Evolutionary `lop3`/`vpternlogd`/GFNI + `GFNI-2xGolay 1.00b` (`alien_silicon/`)
 

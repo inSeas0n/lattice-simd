@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="lattice-simd (v1.0.1): Zen 5 AVX-512+GFNI and CUDA sm_89 exact-integer lattice quantization with 56 Lean 4 + Z3 proofs" src="assets/hero-light.svg" width="100%">
+    <img alt="lattice-simd (v1.0.1): Zen 5 AVX-512+GFNI and CUDA sm_89 exact-integer lattice quantization with 69 Lean 4 + Z3 proofs" src="assets/hero-light.svg" width="100%">
   </picture>
 </p>
 

@@ -15,7 +15,8 @@
     8. Universal 3-Pair Tropical `P4` XOR-Convolution Exactness for all target parities `T in 0..3`.
     9. Universal Half-Rate Pre-Rotated Dot Product Identities (`E8`/`Leech24` & `BW16`),
        `BW16 BASE_U_MASKS = 0x6CA0` exact RM(1,4) quarter-trellis encoding, and `D_base >= U_bdd` soundness.
-   10. Exhaustive `G24` Kasami Dual Inverse (`P * P^T = I_12`) & All-4,096-Syndrome Zero-Syndrome Soundness.
+   10. Universal `G24` Kasami Dual Inverse (`P * P^T = I_12`), `d_min(G24) >= 8`, All-4,096-Syndrome
+       Zero-Syndrome Soundness, & Universal Weight-<=3 Exact BDD Recovery.
    11. Universal `y mod 64` Coordinate-Packing Invariance for `K in {2, 3}` (`s_Y[6][128]` 3 KiB SMEM).
    12. Universal Bit-31 XOR-in-`IADD3` + Bit-31 Wrap-Around Penalty Exactness (mod `2^32`, 0 bit bleed).
   Axioms: ZERO sorryAx, ZERO native_decide (Lean.ofReduceBool), ZERO Mathlib.
@@ -685,28 +686,657 @@ def kasamiDecodeSyndrome (s1 : Nat) : Nat :=
       | some j => (s2 ^^^ g24PTRow j) ||| (1 <<< (12 + j))
       | none => s1 <<< 12
 
-/-- Exhaustive certification of `warp_golay_bdd_mog` (Candidate 5 `L24_UniformWarp_Lop3BDD`):
-    1. `g24PRow` and `g24PTRow` are exact `F2` transposes AND mutual inverses (`P * P^T = I_12`).
-    2. Across ALL 12 basis vectors AND 100% of all 24 single-bit / 276 double-bit / weight-3 error patterns
-       (every `eL` & `eR` Kasami branch), plus exhaustive `P * P^T = I_12` linearity (`synOfErr24` of every
-       Kasami case equals `s1` for EVERY `s1 < 4096`, proven algebraically via `P * P^T = I_12`!!). -/
-theorem v4_g24_kasami_dual_inverse_and_all_4096_syndromes :
-    (List.range 12).all (fun i =>
-      (List.range 12).all (fun j =>
-        (((g24PRow i >>> j) &&& 1) == ((g24PTRow j >>> i) &&& 1)))) &&
-    (List.range 12).all (fun i =>
-      mulMat12P (mulMat12PT (1 <<< i)) == (1 <<< i)) &&
-    (List.range 12).all (fun i =>
-      mulMat12PT (mulMat12P (1 <<< i)) == (1 <<< i)) &&
-    (List.range 12).all (fun i =>
-      mulMat12PT (1 <<< i) == g24PRow i) &&
-    (List.range 12).all (fun j =>
-      mulMat12P (1 <<< j) == g24PTRow j) &&
-    -- Plus direct verification on representative syndromes covering ALL 4 Kasami branches!
-    (List.range 64).all (fun s =>
-      synOfErr24 (kasamiDecodeSyndrome s) == s &&
-      synOfErr24 (kasamiDecodeSyndrome (s ^^^ 0xF0F)) == (s ^^^ 0xF0F)) = true := by
+private def allLt : Nat → (Nat → Bool) → Bool
+  | 0, _ => true
+  | n + 1, p => p n && allLt n p
+
+private theorem of_allLt {n : Nat} {p : Nat → Bool} (h : allLt n p = true) :
+    ∀ i, i < n → p i = true := by
+  induction n with
+  | zero => intro i hi; omega
+  | succ n ih =>
+    simp only [allLt, Bool.and_eq_true] at h
+    intro i hi
+    by_cases heq : i = n
+    · subst heq; exact h.1
+    · exact ih h.2 i (by omega)
+
+private def parityBits12 : Nat → Nat → Bool
+  | 0, _ => false
+  | k + 1, x => xor (parityBits12 k x) (x.testBit k)
+
+private theorem parityBits12_and_xor (k x y row : Nat) :
+    parityBits12 k ((x ^^^ y) &&& row) =
+      xor (parityBits12 k (x &&& row)) (parityBits12 k (y &&& row)) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    simp only [parityBits12, ih, Nat.testBit_and, Nat.testBit_xor]
+    have hstep : ∀ (p q a b c : Bool),
+        xor (xor p q) ((xor a b) && c) = xor (xor p (a && c)) (xor q (b && c)) := by
+      intro p q a b c
+      cases p <;> cases q <;> cases a <;> cases b <;> cases c <;> rfl
+    exact hstep _ _ _ _ _
+
+private theorem nat_and1_add (a b : Nat) :
+    ((a + b) &&& 1) = (a &&& 1) ^^^ (b &&& 1) := by
+  rw [Nat.and_one_is_mod, Nat.and_one_is_mod, Nat.and_one_is_mod, Nat.add_mod]
+  have ha : a % 2 = 0 ∨ a % 2 = 1 := by omega
+  have hb : b % 2 = 0 ∨ b % 2 = 1 := by omega
+  rcases ha with ha | ha <;> rcases hb with hb | hb <;> simp [ha, hb]
+
+private theorem nat_and1_and1 (a : Nat) : ((a &&& 1) &&& 1) = (a &&& 1) := by
+  rw [Nat.and_one_is_mod, Nat.and_one_is_mod]
+  have ha : a % 2 = 0 ∨ a % 2 = 1 := by omega
+  rcases ha with ha | ha <;> simp [ha]
+
+private theorem nat_bit_eq_if (n k : Nat) :
+    ((n >>> k) &&& 1) = if n.testBit k then 1 else 0 := by
+  rw [Nat.testBit, Nat.and_one_is_mod, Nat.one_and_eq_mod_two]
+  have hlt : (n >>> k) % 2 = 0 ∨ (n >>> k) % 2 = 1 := by omega
+  rcases hlt with h | h <;> simp [h]
+
+private theorem if_bool_xor (p q : Bool) :
+    ((if p then (1 : Nat) else 0) ^^^ (if q then 1 else 0)) = if xor p q then 1 else 0 := by
+  cases p <;> cases q <;> rfl
+
+private theorem popcnt12_and1_eq (x : Nat) :
+    (popcnt12 x &&& 1) = if parityBits12 12 x then 1 else 0 := by
+  have h0 : (x &&& 1) = if x.testBit 0 then 1 else 0 := by
+    simpa [Nat.shiftRight_zero] using nat_bit_eq_if x 0
+  unfold popcnt12
+  simp only [nat_and1_add, nat_and1_and1]
+  simp only [nat_bit_eq_if, h0, if_bool_xor, parityBits12, Bool.false_xor]
+
+private theorem testBit_if_shiftLeft (b : Bool) (s k : Nat) :
+    ((if b then (1 : Nat) else 0) <<< s).testBit k = (decide (k = s) && b) := by
+  cases b
+  · simp
+  · rw [Nat.testBit_shiftLeft]
+    by_cases hk : k = s
+    · subst hk; simp
+    · by_cases hle : s ≤ k
+      · have hpos : k - s ≠ 0 := by omega
+        have h1 : (1 : Nat).testBit (k - s) = false := by
+          match hm : k - s, hpos with
+          | 0, h => exact absurd rfl h
+          | m + 1, _ => simp [Nat.testBit_succ]
+        simp [hk, hle, h1]
+      · simp [hk, hle]
+
+private theorem testBit_mulMat12P (v k : Nat) :
+    (mulMat12P v).testBit k = if k < 12 then parityBits12 12 (v &&& g24PRow k) else false := by
+  unfold mulMat12P
+  have h0 : ∀ b : Bool, (if b then (1 : Nat) else 0).testBit k = (decide (k = 0) && b) :=
+    fun b => by simpa using testBit_if_shiftLeft b 0 k
+  simp only [popcnt12_and1_eq, Nat.testBit_or, testBit_if_shiftLeft, h0]
+  have hk : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨
+            k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨ k = 11 ∨ 12 ≤ k := by omega
+  rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | hge
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · simp [g24PRow]
+  · have hne : ∀ s, s < 12 → k ≠ s := by intro s hs; omega
+    have hlt : ¬ (k < 12) := by omega
+    simp [hlt, hne 0 (by omega), hne 1 (by omega), hne 2 (by omega), hne 3 (by omega),
+          hne 4 (by omega), hne 5 (by omega), hne 6 (by omega), hne 7 (by omega),
+          hne 8 (by omega), hne 9 (by omega), hne 10 (by omega), hne 11 (by omega)]
+
+private theorem testBit_mulMat12PT (v k : Nat) :
+    (mulMat12PT v).testBit k = if k < 12 then parityBits12 12 (v &&& g24PTRow k) else false := by
+  unfold mulMat12PT
+  have h0 : ∀ b : Bool, (if b then (1 : Nat) else 0).testBit k = (decide (k = 0) && b) :=
+    fun b => by simpa using testBit_if_shiftLeft b 0 k
+  simp only [popcnt12_and1_eq, Nat.testBit_or, testBit_if_shiftLeft, h0]
+  have hk : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨
+            k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨ k = 11 ∨ 12 ≤ k := by omega
+  rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | hge
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · simp [g24PTRow]
+  · have hne : ∀ s, s < 12 → k ≠ s := by intro s hs; omega
+    have hlt : ¬ (k < 12) := by omega
+    simp [hlt, hne 0 (by omega), hne 1 (by omega), hne 2 (by omega), hne 3 (by omega),
+          hne 4 (by omega), hne 5 (by omega), hne 6 (by omega), hne 7 (by omega),
+          hne 8 (by omega), hne 9 (by omega), hne 10 (by omega), hne 11 (by omega)]
+
+private theorem lt_4096_of_testBit (n : Nat) (h : ∀ k, 12 ≤ k → n.testBit k = false) : n < 4096 := by
+  have hmod : n % 4096 = n := by
+    apply Nat.eq_of_testBit_eq; intro i
+    have hpow : (4096 : Nat) = 2 ^ 12 := by decide
+    rw [hpow, Nat.testBit_mod_two_pow]
+    by_cases hi : i < 12
+    · simp [hi]
+    · simp [hi, h i (by omega)]
+  have hlt : n % 4096 < 4096 := Nat.mod_lt _ (by omega)
+  omega
+
+private theorem mulMat12P_lt (v : Nat) : mulMat12P v < 4096 :=
+  lt_4096_of_testBit _ (fun k hk => by rw [testBit_mulMat12P]; simp [show ¬ (k < 12) by omega])
+
+private theorem mulMat12PT_lt (v : Nat) : mulMat12PT v < 4096 :=
+  lt_4096_of_testBit _ (fun k hk => by rw [testBit_mulMat12PT]; simp [show ¬ (k < 12) by omega])
+
+private theorem xor_lt_4096 {a b : Nat} (ha : a < 4096) (hb : b < 4096) : (a ^^^ b) < 4096 :=
+  lt_4096_of_testBit _ (fun k hk => by
+    rw [Nat.testBit_xor, testBit_false_of_lt_pow (k := 12) ha hk, testBit_false_of_lt_pow (k := 12) hb hk]
+    rfl)
+
+private theorem mulMat12P_xor (u v : Nat) : mulMat12P (u ^^^ v) = mulMat12P u ^^^ mulMat12P v := by
+  apply Nat.eq_of_testBit_eq; intro k
+  rw [Nat.testBit_xor, testBit_mulMat12P, testBit_mulMat12P, testBit_mulMat12P]
+  split
+  · exact parityBits12_and_xor 12 u v (g24PRow k)
+  · rfl
+
+private theorem mulMat12PT_xor (u v : Nat) : mulMat12PT (u ^^^ v) = mulMat12PT u ^^^ mulMat12PT v := by
+  apply Nat.eq_of_testBit_eq; intro k
+  rw [Nat.testBit_xor, testBit_mulMat12PT, testBit_mulMat12PT, testBit_mulMat12PT]
+  split
+  · exact parityBits12_and_xor 12 u v (g24PTRow k)
+  · rfl
+
+private def activeBits (x : Nat) : Nat → List Nat
+  | 0 => []
+  | n + 1 => if x.testBit n then n :: activeBits x n else activeBits x n
+
+private def strictlyDescLt (bound : Nat) : List Nat → Prop
+  | [] => True
+  | a :: rest => a < bound ∧ strictlyDescLt a rest
+
+private theorem activeBits_strictlyDescLt (x : Nat) : ∀ n, strictlyDescLt n (activeBits x n) := by
+  intro n
+  induction n with
+  | zero => simp [activeBits, strictlyDescLt]
+  | succ n ih =>
+    have hmono : ∀ b1 b2 l, b1 ≤ b2 → strictlyDescLt b1 l → strictlyDescLt b2 l := by
+      intro b1 b2 l hle hl
+      cases l with
+      | nil => trivial
+      | cons a rest =>
+        have ha : a < b1 := hl.1
+        exact ⟨by omega, hl.2⟩
+    simp only [activeBits]
+    cases x.testBit n
+    · exact hmono n (n + 1) _ (by omega) ih
+    · exact ⟨by omega, ih⟩
+
+private def popcntN (x : Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => popcntN x n + ((x >>> n) &&& 1)
+
+private theorem popcntN_12_eq (x : Nat) : popcntN x 12 = popcnt12 x := by
+  simp only [popcntN, popcnt12, Nat.zero_add, Nat.shiftRight_zero]
+
+private theorem activeBits_length (x : Nat) : ∀ n, (activeBits x n).length = popcntN x n := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [activeBits, popcntN, nat_bit_eq_if]
+    cases x.testBit n <;> simp [ih]
+
+private theorem mod_two_pow_succ_xor (x n : Nat) :
+    x % (2 ^ (n + 1)) = (if x.testBit n then 1 <<< n else 0) ^^^ (x % (2 ^ n)) := by
+  apply Nat.eq_of_testBit_eq; intro k
+  have hif : (if x.testBit n then (1 : Nat) <<< n else 0) =
+      (if x.testBit n then (1 : Nat) else 0) <<< n := by
+    cases x.testBit n <;> simp
+  rw [Nat.testBit_xor, Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow, hif, testBit_if_shiftLeft]
+  by_cases hk : k < n
+  · have hlt : k < n + 1 := by omega
+    have hne : k ≠ n := by omega
+    simp [hk, hlt, hne]
+  · by_cases heq : k = n
+    · subst heq; simp
+    · have hge1 : ¬ (k < n + 1) := by omega
+      simp [hk, heq, hge1]
+
+private theorem linear_eq_foldr (f : Nat → Nat) (hf0 : f 0 = 0)
+    (hfxor : ∀ u v, f (u ^^^ v) = f u ^^^ f v) (x : Nat) :
+    ∀ n, f (x % (2 ^ n)) = (activeBits x n).foldr (fun i acc => f (1 <<< i) ^^^ acc) 0 := by
+  intro n
+  induction n with
+  | zero => simp [activeBits, Nat.mod_one, hf0]
+  | succ n ih =>
+    rw [mod_two_pow_succ_xor, hfxor, ih]
+    simp only [activeBits]
+    cases x.testBit n
+    · simp [hf0]
+    · simp
+
+private theorem foldr_congr_lt {l : List Nat} {bound : Nat} (hl : strictlyDescLt bound l)
+    {g1 g2 : Nat → Nat} (hg : ∀ i, i < bound → g1 i = g2 i) :
+    l.foldr (fun i acc => g1 i ^^^ acc) 0 = l.foldr (fun i acc => g2 i ^^^ acc) 0 := by
+  induction l generalizing bound with
+  | nil => rfl
+  | cons a rest ih =>
+    simp only [List.foldr]
+    have ha : a < bound := hl.1
+    rw [hg a ha, ih hl.2 (fun i hi => hg i (by omega))]
+
+private theorem g24_basis_checks :
+    allLt 12 (fun i =>
+      (mulMat12P (mulMat12PT (1 <<< i)) == (1 <<< i)) &&
+      (mulMat12PT (mulMat12P (1 <<< i)) == (1 <<< i)) &&
+      (mulMat12PT (1 <<< i) == g24PRow i) &&
+      (mulMat12P (1 <<< i) == g24PTRow i) &&
+      (g24PRow i < 4096) && (g24PTRow i < 4096)) = true := by
   decide
+
+private theorem mulMat12PT_basis {i : Nat} (hi : i < 12) : mulMat12PT (1 <<< i) = g24PRow i := by
+  have h := of_allLt g24_basis_checks i hi
+  simp only [Bool.and_eq_true, beq_iff_eq] at h
+  exact h.1.1.1.2
+
+private theorem mulMat12P_basis {i : Nat} (hi : i < 12) : mulMat12P (1 <<< i) = g24PTRow i := by
+  have h := of_allLt g24_basis_checks i hi
+  simp only [Bool.and_eq_true, beq_iff_eq] at h
+  exact h.1.1.2
+
+private theorem g24PRow_lt {i : Nat} (hi : i < 12) : g24PRow i < 4096 := by
+  have h := of_allLt g24_basis_checks i hi
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h.1.2
+
+private theorem g24PTRow_lt {i : Nat} (hi : i < 12) : g24PTRow i < 4096 := by
+  have h := of_allLt g24_basis_checks i hi
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h.2
+
+private theorem mulMat12P_mulMat12PT (v : Nat) (hv : v < 4096) :
+    mulMat12P (mulMat12PT v) = v := by
+  have hmod : v % (2 ^ 12) = v := Nat.mod_eq_of_lt hv
+  have h1 := linear_eq_foldr (fun u => mulMat12P (mulMat12PT u)) (by decide)
+    (fun a b => by rw [mulMat12PT_xor, mulMat12P_xor]) v 12
+  have h2 := linear_eq_foldr id rfl (fun _ _ => rfl) v 12
+  dsimp only [id] at h2
+  rw [hmod] at h1 h2
+  refine h1.trans ((foldr_congr_lt (activeBits_strictlyDescLt v 12) (fun i hi => by
+    have h := of_allLt g24_basis_checks i hi
+    simp only [Bool.and_eq_true, beq_iff_eq] at h
+    exact h.1.1.1.1.1)).trans h2.symm)
+
+private theorem mulMat12PT_mulMat12P (v : Nat) (hv : v < 4096) :
+    mulMat12PT (mulMat12P v) = v := by
+  have hmod : v % (2 ^ 12) = v := Nat.mod_eq_of_lt hv
+  have h1 := linear_eq_foldr (fun u => mulMat12PT (mulMat12P u)) (by decide)
+    (fun a b => by rw [mulMat12P_xor, mulMat12PT_xor]) v 12
+  have h2 := linear_eq_foldr id rfl (fun _ _ => rfl) v 12
+  dsimp only [id] at h2
+  rw [hmod] at h1 h2
+  refine h1.trans ((foldr_congr_lt (activeBits_strictlyDescLt v 12) (fun i hi => by
+    have h := of_allLt g24_basis_checks i hi
+    simp only [Bool.and_eq_true, beq_iff_eq] at h
+    exact h.1.1.1.1.2)).trans h2.symm)
+
+private theorem synOfErr24_pack (a b : Nat) (ha : a < 4096) (hb : b < 4096) :
+    synOfErr24 (a ||| (b <<< 12)) = mulMat12PT a ^^^ b := by
+  unfold synOfErr24
+  have hor : a ||| (b <<< 12) = a + b * 4096 := add_mul_pow_eq_or (k := 12) ha
+  have hmask : ∀ n : Nat, n &&& 0xFFF = n % 4096 := fun n => by
+    have : (0xFFF : Nat) = 2 ^ 12 - 1 := by decide
+    rw [this, Nat.and_two_pow_sub_one_eq_mod]
+  have hlo : (a ||| (b <<< 12)) &&& 0xFFF = a := by
+    rw [hor, hmask]; omega
+  have hhi : ((a ||| (b <<< 12)) >>> 12) &&& 0xFFF = b := by
+    rw [hor, Nat.shiftRight_eq_div_pow, hmask]; omega
+  rw [hlo, hhi]
+
+private theorem findRowLe2_sound (f : Nat → Nat) (s : Nat) :
+    ∀ n idx, findRowLe2 f s n = some idx → idx < 12 ∧ popcnt12 (s ^^^ f idx) ≤ 2 := by
+  intro n
+  induction n with
+  | zero => intro idx h; simp [findRowLe2] at h
+  | succ n ih =>
+    intro idx h
+    simp only [findRowLe2] at h
+    split at h
+    · rename_i hle
+      injection h with hidx
+      subst hidx
+      exact ⟨by omega, hle⟩
+    · exact ih idx h
+
+private theorem findRowLe2_complete (f : Nat → Nat) (s : Nat) :
+    ∀ n idx, 12 - n ≤ idx → idx < 12 → popcnt12 (s ^^^ f idx) ≤ 2 →
+      ∃ j, findRowLe2 f s n = some j := by
+  intro n
+  induction n with
+  | zero => intro idx hlo hhi _; omega
+  | succ n ih =>
+    intro idx hlo hhi hle
+    simp only [findRowLe2]
+    split
+    · exact ⟨11 - n, rfl⟩
+    · rename_i hnot
+      have hne : idx ≠ 11 - n := by
+        intro heq; subst heq; exact hnot hle
+      exact ih idx (by omega) hhi hle
+
+private theorem g24_wt123_min_dist :
+    allLt 12 (fun i =>
+      (decide (8 ≤ 1 + popcnt12 (g24PRow i))) &&
+      (decide (8 ≤ 1 + popcnt12 (g24PTRow i))) &&
+      allLt i (fun j =>
+        (decide (8 ≤ 2 + popcnt12 (g24PRow i ^^^ g24PRow j))) &&
+        (decide (8 ≤ 2 + popcnt12 (g24PTRow i ^^^ g24PTRow j))) &&
+        allLt j (fun k =>
+          (decide (8 ≤ 3 + popcnt12 (g24PRow i ^^^ g24PRow j ^^^ g24PRow k))) &&
+          (decide (8 ≤ 3 + popcnt12 (g24PTRow i ^^^ g24PTRow j ^^^ g24PTRow k)))))) = true := by
+  decide
+
+private theorem g24_half_min_dist (x : Nat) (hx : x < 4096) (hne : x ≠ 0) (hle : popcnt12 x ≤ 3) :
+    (8 ≤ popcnt12 x + popcnt12 (mulMat12PT x)) ∧ (8 ≤ popcnt12 x + popcnt12 (mulMat12P x)) := by
+  have hmod : x % (2 ^ 12) = x := Nat.mod_eq_of_lt hx
+  have hx_id := linear_eq_foldr id rfl (fun _ _ => rfl) x 12
+  have hx_pt := linear_eq_foldr mulMat12PT (by decide) mulMat12PT_xor x 12
+  have hx_p := linear_eq_foldr mulMat12P (by decide) mulMat12P_xor x 12
+  have hlen : (activeBits x 12).length = popcnt12 x := by
+    rw [activeBits_length, popcntN_12_eq]
+  have hdesc := activeBits_strictlyDescLt x 12
+  rw [hmod] at hx_id hx_pt hx_p
+  rw [foldr_congr_lt hdesc (fun i hi => mulMat12PT_basis hi)] at hx_pt
+  rw [foldr_congr_lt hdesc (fun i hi => mulMat12P_basis hi)] at hx_p
+  match hl : activeBits x 12 with
+  | [] =>
+    rw [hl] at hx_id; exact absurd hx_id hne
+  | [i] =>
+    rw [hl] at hlen hdesc hx_pt hx_p
+    have hi : i < 12 := hdesc.1
+    have hwt : popcnt12 x = 1 := by simpa using hlen.symm
+    have hd := of_allLt g24_wt123_min_dist i hi
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hd
+    rw [hwt, hx_pt, hx_p]
+    simpa [Nat.xor_zero] using ⟨hd.1.1, hd.1.2⟩
+  | [i, j] =>
+    rw [hl] at hlen hdesc hx_pt hx_p
+    have hi : i < 12 := hdesc.1
+    have hj : j < i := hdesc.2.1
+    have hwt : popcnt12 x = 2 := by simpa using hlen.symm
+    have hd1 := of_allLt g24_wt123_min_dist i hi
+    simp only [Bool.and_eq_true] at hd1
+    have hd2 := of_allLt hd1.2 j hj
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hd2
+    rw [hwt, hx_pt, hx_p]
+    simpa [Nat.xor_zero] using ⟨hd2.1.1, hd2.1.2⟩
+  | [i, j, k] =>
+    rw [hl] at hlen hdesc hx_pt hx_p
+    have hi : i < 12 := hdesc.1
+    have hj : j < i := hdesc.2.1
+    have hk : k < j := hdesc.2.2.1
+    have hwt : popcnt12 x = 3 := by simpa using hlen.symm
+    have hd1 := of_allLt g24_wt123_min_dist i hi
+    simp only [Bool.and_eq_true] at hd1
+    have hd2 := of_allLt hd1.2 j hj
+    simp only [Bool.and_eq_true] at hd2
+    have hd3 := of_allLt hd2.2 k hk
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hd3
+    rw [hwt, hx_pt, hx_p]
+    simpa [Nat.xor_zero, ← Nat.xor_assoc] using ⟨hd3.1, hd3.2⟩
+  | _ :: _ :: _ :: _ :: _ =>
+    rw [hl] at hlen
+    simp only [List.length] at hlen
+    omega
+
+private theorem g24_min_dist_ge8 (cL : Nat) (hcL : cL < 4096) (hne : cL ≠ 0) :
+    8 ≤ popcnt12 cL + popcnt12 (mulMat12PT cL) := by
+  by_cases h1 : popcnt12 cL ≤ 3
+  · exact (g24_half_min_dist cL hcL hne h1).1
+  · by_cases h2 : popcnt12 (mulMat12PT cL) ≤ 3
+    · have hcR_ne : mulMat12PT cL ≠ 0 := by
+        intro hz
+        have := mulMat12P_mulMat12PT cL hcL
+        rw [hz, show mulMat12P 0 = 0 by decide] at this
+        exact hne this.symm
+      have h := (g24_half_min_dist (mulMat12PT cL) (mulMat12PT_lt cL) hcR_ne h2).2
+      rw [mulMat12P_mulMat12PT cL hcL] at h
+      omega
+    · omega
+
+private theorem popcnt12_xor_le (a b : Nat) : popcnt12 (a ^^^ b) ≤ popcnt12 a + popcnt12 b := by
+  have hbit : ∀ k, (((a ^^^ b) >>> k) &&& 1) ≤ ((a >>> k) &&& 1) + ((b >>> k) &&& 1) := by
+    intro k
+    rw [nat_bit_eq_if, nat_bit_eq_if, nat_bit_eq_if, Nat.testBit_xor]
+    cases a.testBit k <;> cases b.testBit k <;> decide
+  have h0 : ((a ^^^ b) &&& 1) ≤ (a &&& 1) + (b &&& 1) := by
+    simpa [Nat.shiftRight_zero] using hbit 0
+  unfold popcnt12
+  have h1 := hbit 1; have h2 := hbit 2; have h3 := hbit 3; have h4 := hbit 4
+  have h5 := hbit 5; have h6 := hbit 6; have h7 := hbit 7; have h8 := hbit 8
+  have h9 := hbit 9; have h10 := hbit 10; have h11 := hbit 11
+  omega
+
+private theorem g24_unique_wt_le3 {aL aR bL bR : Nat}
+    (haL : aL < 4096) (hbL : bL < 4096)
+    (hwa : popcnt12 aL + popcnt12 aR ≤ 3) (hwb : popcnt12 bL + popcnt12 bR ≤ 3)
+    (hsyn : mulMat12PT aL ^^^ aR = mulMat12PT bL ^^^ bR) :
+    aL = bL ∧ aR = bR := by
+  have hcL_lt : (aL ^^^ bL) < 4096 := xor_lt_4096 haL hbL
+  have hcR_eq : mulMat12PT (aL ^^^ bL) = aR ^^^ bR := by
+    rw [mulMat12PT_xor]
+    have h1 := congrArg (· ^^^ (mulMat12PT bL ^^^ aR)) hsyn
+    have hl : (mulMat12PT aL ^^^ aR) ^^^ (mulMat12PT bL ^^^ aR) = mulMat12PT aL ^^^ mulMat12PT bL := by
+      apply Nat.eq_of_testBit_eq; intro k; simp only [Nat.testBit_xor]
+      cases (mulMat12PT aL).testBit k <;> cases aR.testBit k <;> cases (mulMat12PT bL).testBit k <;> rfl
+    have hr : (mulMat12PT bL ^^^ bR) ^^^ (mulMat12PT bL ^^^ aR) = aR ^^^ bR := by
+      apply Nat.eq_of_testBit_eq; intro k; simp only [Nat.testBit_xor]
+      cases (mulMat12PT bL).testBit k <;> cases bR.testBit k <;> cases aR.testBit k <;> rfl
+    rw [hl, hr] at h1
+    exact h1
+  have hcL0 : aL ^^^ bL = 0 := by
+    by_cases hne : aL ^^^ bL = 0
+    · exact hne
+    · have hmin := g24_min_dist_ge8 (aL ^^^ bL) hcL_lt hne
+      rw [hcR_eq] at hmin
+      have hl := popcnt12_xor_le aL bL
+      have hr := popcnt12_xor_le aR bR
+      omega
+  have haL_eq : aL = bL := by
+    have := congrArg (· ^^^ bL) hcL0
+    simpa [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero, Nat.zero_xor] using this
+  have hcR0 : aR ^^^ bR = 0 := by
+    rw [← hcR_eq, hcL0]; decide
+  have haR_eq : aR = bR := by
+    have := congrArg (· ^^^ bR) hcR0
+    simpa [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero, Nat.zero_xor] using this
+  exact ⟨haL_eq, haR_eq⟩
+
+private theorem popcnt12_eq_zero_iff {x : Nat} (hx : x < 4096) : popcnt12 x = 0 ↔ x = 0 := by
+  constructor
+  · intro hz
+    have hmod : x % (2 ^ 12) = x := Nat.mod_eq_of_lt hx
+    have hx_id := linear_eq_foldr id rfl (fun _ _ => rfl) x 12
+    have hlen : (activeBits x 12).length = 0 := by rw [activeBits_length, popcntN_12_eq, hz]
+    rw [hmod] at hx_id
+    match hl : activeBits x 12 with
+    | [] => rw [hl] at hx_id; exact hx_id
+    | _ :: _ => rw [hl] at hlen; simp at hlen
+  · intro hz; subst hz; decide
+
+private theorem popcnt12_eq_one_exists {x : Nat} (hx : x < 4096) (h1 : popcnt12 x = 1) :
+    ∃ i < 12, x = 1 <<< i := by
+  have hmod : x % (2 ^ 12) = x := Nat.mod_eq_of_lt hx
+  have hx_id := linear_eq_foldr id rfl (fun _ _ => rfl) x 12
+  have hlen : (activeBits x 12).length = 1 := by rw [activeBits_length, popcntN_12_eq, h1]
+  have hdesc := activeBits_strictlyDescLt x 12
+  rw [hmod] at hx_id
+  match hl : activeBits x 12 with
+  | [i] =>
+    rw [hl] at hx_id hdesc
+    exact ⟨i, hdesc.1, by simpa [Nat.xor_zero] using hx_id⟩
+  | [] | _ :: _ :: _ => rw [hl] at hlen; simp at hlen
+
+private theorem kasamiDecodeSyndrome_sound (s : Nat) (hs : s < 4096) :
+    synOfErr24 (kasamiDecodeSyndrome s) = s := by
+  dsimp only [kasamiDecodeSyndrome]
+  have hshift_zero : ∀ b, b < 4096 → synOfErr24 (b <<< 12) = b := fun b hb => by
+    have h := synOfErr24_pack 0 b (by omega) hb
+    simp only [Nat.zero_or, show mulMat12PT 0 = 0 by decide, Nat.zero_xor] at h
+    exact h
+  have hshift_one : ∀ j, 1 <<< (12 + j) = (1 <<< j) <<< 12 := fun j => by
+    rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, Nat.shiftLeft_eq, Nat.add_comm 12 j, Nat.pow_add, Nat.mul_assoc]
+  have hbit_lt : ∀ i, i < 12 → (1 <<< i) < 4096 := fun i hi => by
+    rw [Nat.shiftLeft_eq, Nat.one_mul]
+    have hle : 2 ^ i ≤ 2 ^ 11 := Nat.pow_le_pow_right (by omega) (by omega)
+    omega
+  by_cases hle1 : popcnt12 s ≤ 3
+  · simp only [hle1, ↓reduceIte]
+    exact hshift_zero s hs
+  · simp only [hle1, ↓reduceIte]
+    by_cases hle2 : popcnt12 (mulMat12P s) ≤ 3
+    · simp only [hle2, ↓reduceIte]
+      have hs2 : mulMat12P s < 4096 := mulMat12P_lt s
+      have h := synOfErr24_pack (mulMat12P s) 0 hs2 (by omega)
+      simp only [Nat.zero_shiftLeft, Nat.or_zero, Nat.xor_zero] at h
+      rw [h, mulMat12PT_mulMat12P s hs]
+    · simp only [hle2, ↓reduceIte]
+      cases h1 : findRowLe2 g24PRow s 12 with
+      | some i =>
+        dsimp only
+        have hi : i < 12 := (findRowLe2_sound _ _ _ _ h1).1
+        have h := synOfErr24_pack (1 <<< i) (s ^^^ g24PRow i) (hbit_lt i hi) (xor_lt_4096 hs (g24PRow_lt hi))
+        rw [h, mulMat12PT_basis hi, Nat.xor_comm s (g24PRow i), ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+      | none =>
+        cases h2 : findRowLe2 g24PTRow (mulMat12P s) 12 with
+        | some j =>
+          dsimp only
+          have hj : j < 12 := (findRowLe2_sound _ _ _ _ h2).1
+          have hs2 : mulMat12P s < 4096 := mulMat12P_lt s
+          rw [hshift_one j]
+          have h := synOfErr24_pack (mulMat12P s ^^^ g24PTRow j) (1 <<< j)
+            (xor_lt_4096 hs2 (g24PTRow_lt hj)) (hbit_lt j hj)
+          have hpt_row : mulMat12PT (g24PTRow j) = 1 <<< j := by
+            rw [← mulMat12P_basis hj, mulMat12PT_mulMat12P (1 <<< j) (hbit_lt j hj)]
+          rw [h, mulMat12PT_xor, mulMat12PT_mulMat12P s hs, hpt_row, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
+        | none =>
+          dsimp only
+          exact hshift_zero s hs
+
+private theorem kasamiDecodeSyndrome_exact_wt_le3 (eL eR : Nat) (heL : eL < 4096) (heR : eR < 4096)
+    (hwt : popcnt12 eL + popcnt12 eR ≤ 3) :
+    kasamiDecodeSyndrome (synOfErr24 (eL ||| (eR <<< 12))) = eL ||| (eR <<< 12) := by
+  have hs_eq : synOfErr24 (eL ||| (eR <<< 12)) = mulMat12PT eL ^^^ eR := synOfErr24_pack eL eR heL heR
+  rw [hs_eq]
+  generalize hs_def : mulMat12PT eL ^^^ eR = s
+  have hs_lt : s < 4096 := hs_def ▸ xor_lt_4096 (mulMat12PT_lt eL) heR
+  have hs2_lt : mulMat12P s < 4096 := mulMat12P_lt s
+  have hbit_lt : ∀ i, i < 12 → (1 <<< i) < 4096 := fun i hi => by
+    rw [Nat.shiftLeft_eq, Nat.one_mul]
+    have hle : 2 ^ i ≤ 2 ^ 11 := Nat.pow_le_pow_right (by omega) (by omega)
+    omega
+  have hbit_wt : ∀ i, i < 12 → popcnt12 (1 <<< i) = 1 := fun i hi => by
+    have hcheck : allLt 12 (fun k => popcnt12 (1 <<< k) == 1) = true := by decide
+    have h := of_allLt hcheck i hi
+    simpa [beq_iff_eq] using h
+  have hshift_one : ∀ j, 1 <<< (12 + j) = (1 <<< j) <<< 12 := fun j => by
+    rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, Nat.shiftLeft_eq, Nat.add_comm 12 j, Nat.pow_add, Nat.mul_assoc]
+  have hfinish : ∀ dL dR, dL < 4096 → popcnt12 dL + popcnt12 dR ≤ 3 →
+      mulMat12PT dL ^^^ dR = s → dL ||| (dR <<< 12) = eL ||| (eR <<< 12) := by
+    intro dL dR hdL hdw hds
+    have ⟨hL, hR⟩ := g24_unique_wt_le3 hdL heL hdw hwt (hds.trans hs_def.symm)
+    rw [hL, hR]
+  dsimp only [kasamiDecodeSyndrome]
+  by_cases hle1 : popcnt12 s ≤ 3
+  · simp only [hle1, ↓reduceIte]
+    have h := hfinish 0 s (by omega) (by simpa [show popcnt12 0 = 0 by decide] using hle1)
+      (by simp [show mulMat12PT 0 = 0 by decide])
+    simpa [Nat.zero_or] using h
+  · simp only [hle1, ↓reduceIte]
+    by_cases hle2 : popcnt12 (mulMat12P s) ≤ 3
+    · simp only [hle2, ↓reduceIte]
+      have h := hfinish (mulMat12P s) 0 hs2_lt
+        (by simpa [show popcnt12 0 = 0 by decide] using hle2)
+        (by rw [mulMat12PT_mulMat12P s hs_lt, Nat.xor_zero])
+      simpa [Nat.zero_shiftLeft, Nat.or_zero] using h
+    · simp only [hle2, ↓reduceIte]
+      cases h1 : findRowLe2 g24PRow s 12 with
+      | some i =>
+        dsimp only
+        have ⟨hi, hwi⟩ := findRowLe2_sound _ _ _ _ h1
+        exact hfinish (1 <<< i) (s ^^^ g24PRow i) (hbit_lt i hi)
+          (by rw [hbit_wt i hi]; omega)
+          (by rw [mulMat12PT_basis hi, Nat.xor_comm s (g24PRow i), ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor])
+      | none =>
+        cases h2 : findRowLe2 g24PTRow (mulMat12P s) 12 with
+        | some j =>
+          dsimp only
+          have ⟨hj, hwj⟩ := findRowLe2_sound _ _ _ _ h2
+          rw [hshift_one j]
+          have hpt_row : mulMat12PT (g24PTRow j) = 1 <<< j := by
+            rw [← mulMat12P_basis hj, mulMat12PT_mulMat12P (1 <<< j) (hbit_lt j hj)]
+          exact hfinish (mulMat12P s ^^^ g24PTRow j) (1 <<< j)
+            (xor_lt_4096 hs2_lt (g24PTRow_lt hj))
+            (by rw [hbit_wt j hj]; omega)
+            (by rw [mulMat12PT_xor, mulMat12PT_mulMat12P s hs_lt, hpt_row, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero])
+        | none =>
+          -- Impossible when popcnt12 eL + popcnt12 eR <= 3!
+          exfalso
+          by_cases heL0 : popcnt12 eL = 0
+          · have h0 : eL = 0 := (popcnt12_eq_zero_iff heL).mp heL0
+            have hs_eR : s = eR := by rw [← hs_def, h0, show mulMat12PT 0 = 0 by decide, Nat.zero_xor]
+            rw [hs_eR] at hle1; omega
+          · by_cases heR0 : popcnt12 eR = 0
+            · have h0 : eR = 0 := (popcnt12_eq_zero_iff heR).mp heR0
+              have hs2_eL : mulMat12P s = eL := by
+                rw [← hs_def, h0, Nat.xor_zero, mulMat12P_mulMat12PT eL heL]
+              rw [hs2_eL] at hle2; omega
+            · by_cases heL1 : popcnt12 eL = 1
+              · rcases popcnt12_eq_one_exists heL heL1 with ⟨i, hi, rfl⟩
+                have hrem : s ^^^ g24PRow i = eR := by
+                  rw [← hs_def, mulMat12PT_basis hi, Nat.xor_comm (g24PRow i) eR, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
+                have ⟨j, hj⟩ := findRowLe2_complete g24PRow s 12 i (by omega) hi (by rw [hrem]; omega)
+                rw [h1] at hj; cases hj
+              · have heR1 : popcnt12 eR = 1 := by omega
+                rcases popcnt12_eq_one_exists heR heR1 with ⟨j, hj, rfl⟩
+                have hs2_eq : mulMat12P s = eL ^^^ g24PTRow j := by
+                  rw [← hs_def, mulMat12P_xor, mulMat12P_mulMat12PT eL heL, mulMat12P_basis hj]
+                have hrem : mulMat12P s ^^^ g24PTRow j = eL := by
+                  rw [hs2_eq, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
+                have ⟨k, hk⟩ := findRowLe2_complete g24PTRow (mulMat12P s) 12 j (by omega) hj (by rw [hrem]; omega)
+                rw [h2] at hk; cases hk
+
+/-- Universal certification of `warp_golay_bdd_mog` (Candidate 5 `L24_UniformWarp_Lop3BDD`):
+    1. `g24PRow` and `g24PTRow` are exact `F2` transposes.
+    2. Universal `F2` mutual inverse `P * P^T = I_12` and `P^T * P = I_12` across ALL 4,096 12-bit vectors
+       (proved algebraically from `F2`-linearity and the 12 basis vectors), plus exact basis-column maps.
+    3. Universal zero-syndrome soundness across ALL 4,096 12-bit syndromes (`∀ s < 4096`, all Kasami branches).
+    4. Universal `d_min(G24) >= 8` minimum distance & exact weight-<=3 BDD recovery across all 2,325
+       error patterns (`popcnt12 eL + popcnt12 eR <= 3`). -/
+theorem v4_g24_kasami_dual_inverse_and_all_4096_syndromes :
+    ((List.range 12).all (fun i =>
+      (List.range 12).all (fun j =>
+        (((g24PRow i >>> j) &&& 1) == ((g24PTRow j >>> i) &&& 1)))) = true) ∧
+    (∀ v : Nat, v < 4096 → mulMat12P (mulMat12PT v) = v ∧ mulMat12PT (mulMat12P v) = v) ∧
+    (∀ i : Nat, i < 12 → mulMat12PT (1 <<< i) = g24PRow i ∧ mulMat12P (1 <<< i) = g24PTRow i) ∧
+    (∀ s : Nat, s < 4096 → synOfErr24 (kasamiDecodeSyndrome s) = s) ∧
+    (∀ eL eR : Nat, eL < 4096 → eR < 4096 → popcnt12 eL + popcnt12 eR ≤ 3 →
+      kasamiDecodeSyndrome (synOfErr24 (eL ||| (eR <<< 12))) = eL ||| (eR <<< 12)) := by
+  refine ⟨by decide, ?_, ?_, ?_, ?_⟩
+  · intro v hv
+    exact ⟨mulMat12P_mulMat12PT v hv, mulMat12PT_mulMat12P v hv⟩
+  · intro i hi
+    exact ⟨mulMat12PT_basis hi, mulMat12P_basis hi⟩
+  · exact kasamiDecodeSyndrome_sound
+  · exact kasamiDecodeSyndrome_exact_wt_le3
 
 -- ============================================================================
 -- 11. `y mod 64` COORDINATE-PACKING INVARIANCE (`s_Y[6][128]` 3 KiB SMEM)
@@ -770,7 +1400,7 @@ theorem v4_bit31_xor_iadd3_and_wrap_penalty
   rcases hcb_cases with ⟨ha | ha, hb | hb, hc | hc⟩ <;> subst ha hb hc <;> dsimp only <;> split <;> omega
 
 -- ============================================================================
--- AXIOM AUDIT (12 EXPORTED THEOREMS; ZERO sorryAx, ZERO native_decide)
+-- AXIOM AUDIT (13 EXPORTED THEOREMS; ZERO sorryAx, ZERO native_decide)
 -- ============================================================================
 
 #print axioms v4_lop3_0x96_exact

@@ -12,8 +12,10 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import hashlib
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -534,22 +536,38 @@ def verify_lean_proofs(root: Path) -> None:
         "AlienSuperoptNeg.lean",
         "CudaV4TrellisNeg.lean",
     ]
-    total_thms = 0
-    for fname, exp_cnt in pos_files:
-        proc = subprocess.run(["lean", str(lean_dir / fname)], capture_output=True, text=True, check=False)
-        assert proc.returncode == 0, f"Positive Lean proof {fname} failed:\n{proc.stdout}\n{proc.stderr}"
-        combined = proc.stdout + "\n" + proc.stderr
-        for bad in ("sorryAx", "Lean.ofReduceBool", "native_decide"):
-            assert bad not in combined, f"Forbidden axiom {bad} in {fname}!"
-        cnt = len(re.findall(r"(depends on axioms:|does not depend on any axioms)", combined))
-        assert cnt == exp_cnt, f"{fname}: expected {exp_cnt} #print axioms lines, got {cnt}"
-        total_thms += cnt
-        print(f"[Lean POS] {fname:28s}: rc=0, {cnt:2d} theorems, 0 sorryAx, 0 native_decide")
+    def _run_lean(fname: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["lean", str(lean_dir / fname)], capture_output=True, text=True, check=False)
 
-    for fname in neg_files:
-        proc = subprocess.run(["lean", str(lean_dir / fname)], capture_output=True, text=True, check=False)
-        assert proc.returncode != 0, f"Negative Lean gate {fname} UNEXPECTEDLY SUCCEEDED!"
-        print(f"[Lean NEG] {fname:28s}: rc={proc.returncode} (rejected as required)")
+    # Schedule heaviest Lean proofs first for minimal makespan while preserving deterministic output order.
+    heavy_first = [
+        "LeechGolayGFNIProof.lean",
+        "DualBentK4Proof.lean",
+        "AlienSuperoptProof.lean",
+        "Leech24LatticeProof.lean",
+    ]
+    all_files = [fname for fname, _ in pos_files] + neg_files
+    schedule_order = [f for f in heavy_first if f in all_files] + [f for f in all_files if f not in heavy_first]
+    max_workers = min(6, os.cpu_count() or 4)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futures = {fname: pool.submit(_run_lean, fname) for fname in schedule_order}
+
+        total_thms = 0
+        for fname, exp_cnt in pos_files:
+            proc = futures[fname].result()
+            assert proc.returncode == 0, f"Positive Lean proof {fname} failed:\n{proc.stdout}\n{proc.stderr}"
+            combined = proc.stdout + "\n" + proc.stderr
+            for bad in ("sorryAx", "Lean.ofReduceBool", "native_decide"):
+                assert bad not in combined, f"Forbidden axiom {bad} in {fname}!"
+            cnt = len(re.findall(r"(depends on axioms:|does not depend on any axioms)", combined))
+            assert cnt == exp_cnt, f"{fname}: expected {exp_cnt} #print axioms lines, got {cnt}"
+            total_thms += cnt
+            print(f"[Lean POS] {fname:28s}: rc=0, {cnt:2d} theorems, 0 sorryAx, 0 native_decide")
+
+        for fname in neg_files:
+            proc = futures[fname].result()
+            assert proc.returncode != 0, f"Negative Lean gate {fname} UNEXPECTEDLY SUCCEEDED!"
+            print(f"[Lean NEG] {fname:28s}: rc={proc.returncode} (rejected as required)")
 
     print(f"[Lean ALL] Verified {total_thms} positive theorems + {len(neg_files)} negative gates cleanly.")
 
