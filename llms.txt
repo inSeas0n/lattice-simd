@@ -8,8 +8,8 @@
 
 ## Summary
 - Pitch: Bare-metal AVX-512+GFNI & sm_89 CUDA lattice codecs (E8/BW16/Leech24) + Z3/Lean proofs
-- Verified Headline: 14.03 Bv/s sm_89 · 30.2x Golay · 56 Lean
-- External Status: 56 Lean 4.36.0 + 4 neg gates + Z3-unsat & arXiv paper
+- Verified Headline: 14.03 Bv/s sm_89 · 19.3x-30.2x V4 Leech24 CUDA · 30.2x Golay · 69 Lean
+- External Status: 69 Lean 4.36.0 + 5 neg gates + Z3-unsat & arXiv paper
 
 ## Commands
 - Primary Verify: `uv run python verify_lattice_simd.py --check-sha256 --check-lean && uv run pytest tests/ -q`
@@ -17,8 +17,11 @@
 
 ## Key Paths
 - `verify_lattice_simd.py`
+- `nested_voronoi/python/generate_cuda_kernels_v4.py`
+- `nested_voronoi/cuda/lattice_sm89_kernels_v4.cu`
+- `benchmarks/nested_voronoi/cuda_sm89_v4_results.json`
 - `docs/lattice_llm_ptq_audit.md`
-- `lean/`
+- `proofs/lean/`
 - `paper/main.tex`
 - `SHA256SUMS.txt`
 - Preprint PDF (6 pp): https://jordanendres.com/papers/lattice-simd.pdf

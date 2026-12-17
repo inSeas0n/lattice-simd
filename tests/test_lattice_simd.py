@@ -5,7 +5,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from verify_lattice_simd import verify_benchmarks_and_audit, verify_z3_superopt_circuits
+from verify_lattice_simd import (
+    verify_benchmarks_and_audit,
+    verify_z3_superopt_circuits,
+    verify_z3_v4_cuda_invariants,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -16,6 +20,11 @@ def test_z3_superopt_and_gfni_equivalence() -> None:
     assert ops["G24_parity_PT"] == 21
     assert ops["G24_dual_P"] == 20
     assert ops["G24_syndrome"] == 28
+
+
+def test_z3_v4_cuda_invariants() -> None:
+    checks = verify_z3_v4_cuda_invariants(REPO_ROOT)
+    assert checks == 9
 
 
 def test_benchmark_invariants_and_stage2_audit() -> None:
@@ -55,6 +64,14 @@ def test_lean_files_present_and_zero_sorry_tokens() -> None:
         "AlienSuperoptProof.lean",
         "DualBentK4Proof.lean",
         "RmsRescalingProof.lean",
+        "CudaV4TrellisProof.lean",
+    ]
+    neg = [
+        "BW16LatticeNeg.lean",
+        "Leech24LatticeNeg.lean",
+        "LeechGolayGFNINeg.lean",
+        "AlienSuperoptNeg.lean",
+        "CudaV4TrellisNeg.lean",
     ]
     for f in pos:
         txt = (lean_dir / f).read_text(encoding="utf-8")
@@ -63,3 +80,5 @@ def test_lean_files_present_and_zero_sorry_tokens() -> None:
         code = re.sub(r"--[^\n]*", "", code)
         assert not re.search(r"\bsorry\b", code), f"Found sorry in code of {f}"
         assert not re.search(r"\bnative_decide\b", code), f"Found native_decide in code of {f}"
+    for f in neg:
+        assert (lean_dir / f).is_file(), f"Missing negative Lean gate {f}"

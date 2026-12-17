@@ -1,10 +1,12 @@
 """Standalone Verification Suite for lattice-simd:
   1. SHA-256 checksum integrity (--check-sha256)
   2. Live Z3 SMT unsat formal equivalence of superoptimized lop3/vpternlogd SLP circuits
-     (H6_parity, G24_parity_PT, G24_dual_P, G24_syndrome) & [24, 8, 8] GFNI affine matrices
+     (H6_parity, G24_parity_PT, G24_dual_P, G24_syndrome), [24, 8, 8] GFNI affine matrices,
+     and V4 sm_89 CUDA NV/HNV trellis, Bit-31 XOR-in-IADD3, pack16, and DP bit-packing invariants
   3. Benchmark JSON invariant checks (NSM strict hierarchy, GFNI-2xGolay 7-for-7 Pareto sweep,
-     sm_89 14.03 Bv/s FastScan, Stage 4 SphereLUT parity, Stage 2 GO=0/PIVOT=9/KILL=82 count)
-  4. Optional Lean 4.36.0 kernel verification of all 6 positive + 4 negative proofs (--check-lean)
+     sm_89 14.03 Bv/s FastScan, V4 sm_89 zero-spill/parity/shootout/performance gates,
+     Stage 4 SphereLUT parity, Stage 2 GO=0/PIVOT=9/KILL=82 count)
+  4. Optional Lean 4.36.0 kernel verification of all 7 positive (69 thms) + 5 negative proofs (--check-lean)
 """
 
 from __future__ import annotations
@@ -182,6 +184,224 @@ def verify_z3_superopt_circuits(root: Path) -> dict[str, int]:
     return verified_ops
 
 
+def verify_z3_v4_cuda_invariants(root: Path) -> int:
+    """Prove V4 sm_89 CUDA NV/HNV bit-level, tropical, and packing invariants via live Z3 unsat."""
+    lat = json.loads((root / "benchmarks" / "nested_voronoi" / "lattice_constants.json").read_text("utf-8"))
+    checks = 0
+
+    # 1. lop3.b32<0x96> ternary XOR exactness & 4-way chained parity (BitVec 32)
+    a32, b32, c32, d32 = z3.BitVecs("v4_a v4_b v4_c v4_d", 32)
+
+    def lop3_0x96(x: z3.BitVecRef, y: z3.BitVecRef, z: z3.BitVecRef) -> z3.BitVecRef:
+        return (~x & ~y & z) | (~x & y & ~z) | (x & ~y & ~z) | (x & y & z)
+
+    s1 = z3.Solver()
+    s1.add(z3.Or(lop3_0x96(a32, b32, c32) != (a32 ^ b32 ^ c32), lop3_0x96(a32, b32, c32 ^ d32) != (a32 ^ b32 ^ c32 ^ d32)))
+    assert s1.check() == z3.unsat, "V4 lop3<0x96> Z3 equivalence FAILED!"
+    checks += 1
+
+    # 2. BW16 BASE_U_MASKS = 0x6CA0 quarter-trellis exactness (8 even-weight 4-bit masks)
+    base_masks = 0x6CA0
+    u_idx = z3.BitVec("bw16_u", 2)
+    flip = z3.BitVec("bw16_flip", 1)
+    u4 = (z3.BitVecVal(base_masks, 16) >> (z3.ZeroExt(14, u_idx) << 2)) & 0xF
+    mask4 = z3.Extract(3, 0, u4) ^ z3.If(flip == 1, z3.BitVecVal(0xF, 4), z3.BitVecVal(0x0, 4))
+    parity4 = (
+        z3.Extract(0, 0, mask4)
+        ^ z3.Extract(1, 1, mask4)
+        ^ z3.Extract(2, 2, mask4)
+        ^ z3.Extract(3, 3, mask4)
+    )
+    s2 = z3.Solver()
+    s2.add(parity4 != z3.BitVecVal(0, 1))
+    assert s2.check() == z3.unsat, "V4 BW16 BASE_U_MASKS even-parity Z3 check FAILED!"
+    # Also verify bijectivity: distinct (u_idx, flip) pairs yield distinct 4-bit masks -> covers all 8 even masks
+    u_idx2 = z3.BitVec("bw16_u2", 2)
+    flip2 = z3.BitVec("bw16_flip2", 1)
+    u4_2 = (z3.BitVecVal(base_masks, 16) >> (z3.ZeroExt(14, u_idx2) << 2)) & 0xF
+    mask4_2 = z3.Extract(3, 0, u4_2) ^ z3.If(flip2 == 1, z3.BitVecVal(0xF, 4), z3.BitVecVal(0x0, 4))
+    s2b = z3.Solver()
+    s2b.add(z3.Or(u_idx != u_idx2, flip != flip2), mask4 == mask4_2)
+    assert s2b.check() == z3.unsat, "V4 BW16 BASE_U_MASKS bijectivity Z3 check FAILED!"
+    checks += 1
+
+    # 3. Leech24 V4.4 16-bit column packing lossless round-trip & non-overlap
+    cu_h = z3.BitVec("pack_cuh", 32)
+    ct_q = z3.BitVec("pack_ctq", 32)
+    cb = z3.BitVec("pack_cb", 32)
+    packed = cu_h | (ct_q << 9) | (cb << 15)
+    s3 = z3.Solver()
+    s3.add(z3.ULE(cu_h, 256), z3.ULE(ct_q, 32), z3.ULE(cb, 1))
+    s3.add(
+        z3.Or(
+            (packed & 0x1FF) != cu_h,
+            ((packed >> 9) & 0x3F) != ct_q,
+            ((packed >> 15) & 1) != cb,
+            z3.UGT(packed, 0xFFFF),
+        )
+    )
+    assert s3.check() == z3.unsat, "V4 pack16Col Z3 round-trip FAILED!"
+    checks += 1
+
+    # 4. Leech24 V4.4 Bit-31 XOR-in-IADD3 + Bit-31 wrap-around penalty exactness (K in {2, 3})
+    for k_val in (2, 3):
+        cuhs = [z3.BitVec(f"k{k_val}_cuh{i}", 32) for i in range(6)]
+        ctqs = [z3.BitVec(f"k{k_val}_ctq{i}", 32) for i in range(6)]
+        cbs = [z3.BitVec(f"k{k_val}_cb{i}", 32) for i in range(6)]
+        p_sec = z3.BitVec(f"k{k_val}_p", 32)
+        wid = z3.BitVec(f"k{k_val}_wid", 32)
+
+        uts = [((cbs[i] << 31) | (cuhs[i] << 8)) for i in range(6)]
+        uts[0] = uts[0] ^ (p_sec << 31)
+        pns = [z3.BitVecVal(0x80000000, 32) | (ctqs[i] << (k_val + 9)) for i in range(6)]
+
+        def bv_umin(x: z3.BitVecRef, y: z3.BitVecRef) -> z3.BitVecRef:
+            return z3.If(z3.ULT(x, y), x, y)
+
+        au = (uts[0] + uts[1]) | (wid & 0xFC)
+        bu = (uts[2] + uts[3]) | (wid & 0x03)
+        cu = uts[4] + uts[5]
+        k_sum = au + bu + cu
+
+        ap = bv_umin(pns[0], pns[1])
+        bp = bv_umin(pns[2], pns[3])
+        cp = bv_umin(pns[4], pns[5])
+        pen = bv_umin(ap, bv_umin(bp, cp))
+        k_final = z3.If(k_sum < 0, k_sum + pen, k_sum)
+
+        # Mathematical specification
+        par_odd = p_sec ^ cbs[0] ^ cbs[1] ^ cbs[2] ^ cbs[3] ^ cbs[4] ^ cbs[5]
+        sum_cuh = cuhs[0] + cuhs[1] + cuhs[2] + cuhs[3] + cuhs[4] + cuhs[5]
+        min_ctq = bv_umin(bv_umin(ctqs[0], ctqs[1]), bv_umin(bv_umin(ctqs[2], ctqs[3]), bv_umin(ctqs[4], ctqs[5])))
+        spec_cost_h = sum_cuh + z3.If(par_odd == 1, min_ctq << (k_val + 1), z3.BitVecVal(0, 32))
+        spec_word = (spec_cost_h << 8) | wid
+
+        s4 = z3.Solver()
+        for i in range(6):
+            s4.add(z3.ULE(cuhs[i], 256), z3.ULE(ctqs[i], 32), z3.ULE(cbs[i], 1))
+        s4.add(z3.ULE(p_sec, 1), z3.ULE(wid, 255))
+        s4.add(z3.Or(k_final != spec_word, (k_final & 0x80000000) != 0))
+        assert s4.check() == z3.unsat, f"V4 Bit-31 XOR-in-IADD3 + wrap penalty Z3 check FAILED for K={k_val}!"
+    checks += 1
+
+    # 5. Branchless 3-IMNMX half-sector top-2 insertion invariant (unsigned 32-bit)
+    b0, b1, kv = z3.BitVecs("t2_b0 t2_b1 t2_k", 32)
+    t_tmp = z3.If(z3.ULT(b1, kv), b1, kv)
+    nb1 = z3.If(z3.UGT(b0, t_tmp), b0, t_tmp)
+    nb0 = z3.If(z3.ULT(b0, t_tmp), b0, t_tmp)
+    # Spec: nb0 = min(b0, kv), nb1 = min(b1, max(b0, kv)) when b0 <= b1
+    spec_nb0 = z3.If(z3.ULT(b0, kv), b0, kv)
+    max_b0k = z3.If(z3.UGT(b0, kv), b0, kv)
+    spec_nb1 = z3.If(z3.ULT(b1, max_b0k), b1, max_b0k)
+    s5 = z3.Solver()
+    s5.add(z3.ULE(b0, b1))
+    s5.add(z3.Or(nb0 != spec_nb0, nb1 != spec_nb1, z3.UGT(nb0, nb1)))
+    assert s5.check() == z3.unsat, "V4 3-IMNMX top-2 invariant Z3 check FAILED!"
+    checks += 1
+
+    # 6. 4-register bit-packed 4-state DP non-bleed (inductive invariant at every column c = 0..5)
+    for c in range(6):
+        cost_prev = z3.BitVec(f"dp_cp_{c}", 32)
+        tb_prev = z3.BitVec(f"dp_tbp_{c}", 32)
+        zf_prev = z3.BitVec(f"dp_zfp_{c}", 32)
+        cost_c = z3.BitVec(f"dp_cc_{c}", 32)
+        tb_c = z3.BitVec(f"dp_tbc_{c}", 32)
+        zf_c = z3.BitVec(f"dp_zfc_{c}", 32)
+        acc_prev = (cost_prev << 12) | tb_prev | (zf_prev << 6)
+        edge_c = (cost_c << 12) | (tb_c << c) | (zf_c << (6 + c))
+        acc_next = acc_prev + edge_c
+        s6 = z3.Solver()
+        s6.add(
+            z3.ULE(cost_prev, 2048 * c),
+            z3.ULT(tb_prev, 1 << c),
+            z3.ULT(zf_prev, 1 << c),
+            z3.ULE(cost_c, 2048),
+            z3.ULE(tb_c, 1),
+            z3.ULE(zf_c, 1),
+        )
+        s6.add(
+            z3.Or(
+                (acc_next >> 12) != (cost_prev + cost_c),
+                (acc_next & 0x3F) != (tb_prev | (tb_c << c)),
+                ((acc_next >> 6) & 0x3F) != (zf_prev | (zf_c << c)),
+                z3.UGE(acc_next, 0x10000000),
+            )
+        )
+        assert s6.check() == z3.unsat, f"V4 4-register DP bit-packing non-bleed Z3 check FAILED at col {c}!"
+    checks += 1
+
+    # 7. P4 3-pair tropical merge exactness (universal integer tropical semiring)
+    pa = [z3.Int(f"p4_a{i}") for i in range(4)]
+    pb = [z3.Int(f"p4_b{i}") for i in range(4)]
+    pc = [z3.Int(f"p4_c{i}") for i in range(4)]
+
+    def int_min2(x: z3.ArithRef, y: z3.ArithRef) -> z3.ArithRef:
+        return z3.If(x <= y, x, y)
+
+    def int_min4(xs: list[z3.ArithRef]) -> z3.ArithRef:
+        return int_min2(int_min2(xs[0], xs[1]), int_min2(xs[2], xs[3]))
+
+    ab = [int_min4([pa[i] + pb[i ^ s] for i in range(4)]) for s in range(4)]
+    for t in range(4):
+        factored = int_min4([ab[s] + pc[s ^ t] for s in range(4)])
+        direct = int_min4([int_min4([pa[i] + pb[j] + pc[i ^ j ^ t] for j in range(4)]) for i in range(4)])
+        s7 = z3.Solver()
+        s7.add(factored != direct)
+        assert s7.check() == z3.unsat, f"V4 P4 tropical merge exactness Z3 check FAILED for t={t}!"
+    checks += 1
+
+    # 8. y mod 64 coordinate packing invariance for K in {2, 3} (4F in {16, 32} divides 64)
+    for k_val in (2, 3):
+        half = 1 << (k_val + 1)
+        period = 1 << (k_val + 2)
+        y_int, m_int, h_int = z3.Ints(f"m64_y_{k_val} m64_m_{k_val} m64_h_{k_val}")
+        w1 = y_int - h_int * (1 << k_val)
+        w2 = (y_int + 64 * m_int) - h_int * (1 << k_val)
+        # Signed remainder in [-HALF, HALF-1] matches via ((w + HALF) mod period) - HALF
+        rem1 = ((w1 + half) % period) - half
+        rem2 = ((w2 + half) % period) - half
+        s8 = z3.Solver()
+        s8.add(z3.Or(h_int == 0, h_int == 1), rem1 != rem2)
+        assert s8.check() == z3.unsat, f"V4 mod-64 coordinate invariance Z3 check FAILED for K={k_val}!"
+    checks += 1
+
+    # 9. GF(4) Hexacode Latin-square bijection against lattice_constants.json G_H6
+    g_h6 = lat["Leech24"]["G_H6"]
+    gf4_mul = [[0, 0, 0, 0], [0, 1, 2, 3], [0, 2, 3, 1], [0, 3, 1, 2]]
+    h6_ref = set()
+    for a in range(4):
+        for b in range(4):
+            for c in range(4):
+                w = tuple(
+                    gf4_mul[a][g_h6[0][col]] ^ gf4_mul[b][g_h6[1][col]] ^ gf4_mul[c][g_h6[2][col]]
+                    for col in range(6)
+                )
+                h6_ref.add(w)
+    assert len(h6_ref) == 64
+    blk_spec = [
+        ((0, 2, 3, 1), (0, 3, 1, 2), ((0, 0), (1, 3), (2, 1), (3, 2))),
+        ((2, 0, 1, 3), (1, 2, 0, 3), ((1, 2), (0, 1), (3, 3), (2, 0))),
+        ((3, 1, 0, 2), (2, 1, 3, 0), ((2, 3), (3, 0), (0, 2), (1, 1))),
+        ((1, 3, 2, 0), (3, 0, 2, 1), ((3, 1), (2, 2), (1, 0), (0, 3))),
+    ]
+    latin = ((0, 2, 3, 1), (1, 3, 2, 0), (2, 0, 1, 3), (3, 1, 0, 2))
+    h6_v4 = set()
+    for p1, p0, c2 in blk_spec:
+        for i in range(4):
+            for j in range(4):
+                ce, co = c2[latin[i][j]]
+                h6_v4.add((i, p0[i], j, p1[j], ce, co))
+    assert h6_v4 == h6_ref, "V4 GF(4) Hexacode Latin-square bijection mismatch vs lattice_constants.json!"
+    checks += 1
+
+    print(
+        f"[Z3 UNSAT] Verified {checks} V4 sm_89 CUDA invariants "
+        "(lop3<0x96>, BW16 0x6CA0, pack16Col, Bit-31 XOR-in-IADD3/wrap, 3-IMNMX top-2, "
+        "4-reg DP non-bleed, P4 merge, mod-64 coord, GF(4) Hexacode Latin-square)."
+    )
+    return checks
+
+
 def verify_benchmarks_and_audit(root: Path) -> None:
     nv_manifest = json.loads((root / "benchmarks" / "nested_voronoi" / "final_audit_manifest.json").read_text("utf-8"))
     assert nv_manifest["overall"] == "PASS"
@@ -220,7 +440,80 @@ def verify_benchmarks_and_audit(root: Path) -> None:
     n_pivot = len(re.findall(r"\*\*PIVOT\*\*", sc_text))
     n_kill = len(re.findall(r"\*\*KILL\*\*", sc_text))
     assert (n_go, n_pivot, n_kill) == (0, 9, 82), f"Unexpected Stage 2 counts: {(n_go, n_pivot, n_kill)}"
-    print("[Benchmarks] Verified NV NSM hierarchy, GFNI-2xGolay 7/7 Pareto, sm_89 14.03 Bv/s, Stage 4 parity, Stage 2 GO=0/PIVOT=9/KILL=82.")
+
+    # V4 sm_89 CUDA NV/HNV zero-spill, exact parity, shootout, and performance gates vs V3
+    v3_rows = json.loads((root / "benchmarks" / "nested_voronoi" / "cuda_sm89_v3_results.json").read_text("utf-8"))
+    v4 = json.loads((root / "benchmarks" / "nested_voronoi" / "cuda_sm89_v4_results.json").read_text("utf-8"))
+    v3_map = {(r["method"], int(r["D"]), float(r["B"])): r for r in v3_rows}
+    v4_suite = {(r["method"], int(r["D"]), float(r["B"])): r for r in v4["suite_results"]}
+
+    assert v4["metadata"]["zero_spill_pass"] is True
+    assert v4["metadata"]["wire_format_compatible_v3"] is True
+    audit = v4["ptx_cubin_audit"]
+    assert len(audit) >= 40, f"Expected >=40 audited V4 kernels, got {len(audit)}"
+    for krow in audit:
+        assert krow["local_bytes"] == 0, f"Spill detected in {krow['kernel']}: {krow['local_bytes']} B"
+        assert krow["ptx_local_decls"] == 0, f"PTX .local decl in {krow['kernel']}"
+        assert krow["ptx_ld_local"] == 0 and krow["ptx_st_local"] == 0, f"PTX ld/st.local in {krow['kernel']}"
+
+    ver = v4["verification"]
+    assert ver["random_blocks_per_lattice"] >= 3072
+    assert ver["adversarial_blocks_per_lattice"] >= 192
+    assert ver["e8_bit_mismatches"] == 0
+    assert ver["bw16_bit_mismatches"] == 0
+    assert ver["leech24_suboptimal_errors"] == 0
+    assert ver["leech24_hnf_roundtrip_pct"] == 100.0
+    assert ver["leech24_solvers_verified"] == 6
+    assert len(ver["fused_dot_parity"]) >= 30
+    for frow in ver["fused_dot_parity"]:
+        assert frow["max_l1_rel_err"] < 1e-5, f"Fused-dot parity exceeded 1e-5 for {frow}"
+
+    shoot_arches = {r["arch"] for r in v4["shootout_d768"]}
+    for req_arch in (
+        "E8_V4_U4",
+        "E8_V4_SMEM",
+        "BW16_V4_QStream",
+        "BW16_V4_SubWarp4",
+        "L24_Warp32_P4_Branchless",
+        "L24_Warp32_D6Pruned",
+        "L24_SubWarp16_P4_Branchless",
+        "L24_SubWarp8_P4_Branchless",
+        "L24_UniformWarp_Lop3BDD",
+        "L24_Thread1_Reg_D6",
+    ):
+        assert req_arch in shoot_arches, f"Missing shootout architecture {req_arch}"
+
+    # Performance gates:
+    # 1. Leech24 D=768 B=2.5: >=15x faster than V3 and <14.0 ms
+    l24_v3_25 = v3_map[("HNV-Leech24", 768, 2.5)]["cold_l2_ms"]
+    l24_v4_25 = v4_suite[("HNV-Leech24", 768, 2.5)]["cold_l2_ms"]
+    assert l24_v4_25 < 14.0, f"V4 Leech24 D=768 B=2.5 cold_l2_ms={l24_v4_25} >= 14.0"
+    assert l24_v3_25 / l24_v4_25 >= 15.0, f"V4 Leech24 D=768 B=2.5 speedup={l24_v3_25 / l24_v4_25:.2f}x < 15x"
+
+    # 2. BW16 beats V3 FP16-Dense (<4.5 ms) across ALL B in {2.5, 3.0, 3.5} at D in {768, 1536} with warm <= cold
+    for dim in (768, 1536):
+        for meth, rate in (("HNV-BW16", 2.5), ("NV-BW16", 3.0), ("HNV-BW16", 3.5)):
+            row = v4_suite[(meth, dim, rate)]
+            assert row["cold_l2_ms"] < 4.5, f"V4 {meth} D={dim} B={rate} cold_l2_ms={row['cold_l2_ms']} >= 4.5"
+            assert row["warm_l2_ms"] <= row["cold_l2_ms"], (
+                f"V4 {meth} D={dim} B={rate} non-monotonic: warm={row['warm_l2_ms']} > cold={row['cold_l2_ms']}"
+            )
+
+    # 3. E8 D=768 >= 1.5x faster than V3 and > 90 GB/s across ALL B in {2.5, 3.0, 3.5}
+    for meth, rate in (("HNV-E8", 2.5), ("NV-E8", 3.0), ("HNV-E8", 3.5)):
+        v3_e8 = v3_map[(meth, 768, rate)]["cold_l2_ms"]
+        v4_e8 = v4_suite[(meth, 768, rate)]
+        assert v3_e8 / v4_e8["cold_l2_ms"] >= 1.5, f"V4 {meth} D=768 B={rate} speedup < 1.5x"
+        assert v4_e8["cold_gb_s"] > 90.0, f"V4 {meth} D=768 B={rate} cold_gb_s={v4_e8['cold_gb_s']} <= 90"
+
+    # 4. Vectorized half2 FP16 baseline present
+    assert ("FP16-Half2-Vec", 768, 16.0) in v4_suite and ("FP16-Half2-Vec", 1536, 16.0) in v4_suite
+
+    print(
+        "[Benchmarks] Verified NV NSM hierarchy, GFNI-2xGolay 7/7 Pareto, sm_89 14.03 Bv/s, "
+        f"V4 sm_89 ({len(audit)} zero-spill kernels, Leech24 {l24_v3_25 / l24_v4_25:.1f}x vs V3), "
+        "Stage 4 parity, Stage 2 GO=0/PIVOT=9/KILL=82."
+    )
 
 
 def verify_lean_proofs(root: Path) -> None:
@@ -232,12 +525,14 @@ def verify_lean_proofs(root: Path) -> None:
         ("AlienSuperoptProof.lean", 11),
         ("DualBentK4Proof.lean", 6),
         ("RmsRescalingProof.lean", 5),
+        ("CudaV4TrellisProof.lean", 13),
     ]
     neg_files = [
         "BW16LatticeNeg.lean",
         "Leech24LatticeNeg.lean",
         "LeechGolayGFNINeg.lean",
         "AlienSuperoptNeg.lean",
+        "CudaV4TrellisNeg.lean",
     ]
     total_thms = 0
     for fname, exp_cnt in pos_files:
@@ -262,12 +557,15 @@ def verify_lean_proofs(root: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Verify lattice-simd artifacts, Z3 circuits, and Lean proofs.")
     parser.add_argument("--check-sha256", action="store_true", help="Verify SHA256SUMS.txt")
-    parser.add_argument("--check-lean", action="store_true", help="Run all 6 positive + 4 negative Lean 4.36.0 proofs")
+    parser.add_argument(
+        "--check-lean", action="store_true", help="Run all 7 positive (69 thms) + 5 negative Lean 4.36.0 proofs"
+    )
     args = parser.parse_args()
 
     if args.check_sha256:
         verify_sha256sums(REPO_ROOT)
     verify_z3_superopt_circuits(REPO_ROOT)
+    verify_z3_v4_cuda_invariants(REPO_ROOT)
     verify_benchmarks_and_audit(REPO_ROOT)
     if args.check_lean:
         verify_lean_proofs(REPO_ROOT)
