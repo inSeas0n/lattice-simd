@@ -2,13 +2,10 @@ cff-version: 1.2.0
 message: "If you use lattice-simd, its exact-integer NV/HNV codecs, GFNI/lop3 superoptimized kernels, or Lean 4 / Z3 formal certificates, please cite this software."
 title: "lattice-simd: Bare-Metal Exact-Integer Nested Voronoi (E8, BW16, Leech24), Alien-Silicon GFNI/lop3 Superoptimization, and SphereLUT Quantization Kernels with Lean 4.36.0 & Z3 Verification"
 type: software
-version: "1.0.1"
-date-released: "2026-12-09"
-doi: "10.5281/zenodo.25025978"
+version: "1.1.0"
+date-released: "2026-12-17"
+doi: "10.5281/zenodo.25025977"
 identifiers:
-  - type: doi
-    value: "10.5281/zenodo.25025978"
-    description: "Zenodo archival DOI for v1.0.1"
   - type: doi
     value: "10.5281/zenodo.25025977"
     description: "Zenodo concept DOI representing all versions (latest release)"

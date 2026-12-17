@@ -23,7 +23,7 @@
 \newcommand{\lsimd}{\texttt{lattice-simd}}
 
 \jdCategory{SYSTEMS, BARE-METAL SIMD \& FORMAL VERIFICATION}
-\jdVersion{v1.0.1}
+\jdVersion{v1.1.0}
 \jdDate{December 2026}
 \jdVerify{69 Init-Only Lean~4.36.0 Thms (+5 Neg) $\cdot$ Z3 \texttt{unsat}}
 \jdLicense{MIT / Apache-2.0 / CC0 / CC-BY-4.0}
@@ -31,7 +31,7 @@
 \jdRunningTitle{lattice-simd: Bare-Metal Nested Voronoi, GFNI/lop3 Superoptimization \& Spherical Quantization}
 \jdTitle{\texttt{lattice-simd}: Bare-Metal Exact-Integer Nested Voronoi ($\En, \BW, \LambdaL$), Evolutionary GFNI/\texttt{lop3} Superoptimization, and Closed-Loop Spherical Quantization with Lean~4 \& Z3 Verification}
 \jdRepo{https://github.com/inSeas0n/lattice-simd}{github.com/inSeas0n/lattice-simd}
-\jdDoi{https://doi.org/10.5281/zenodo.25025978}{10.5281/zenodo.25025978}
+\jdDoi{https://doi.org/10.5281/zenodo.25025977}{10.5281/zenodo.25025977}
 \jdWeb{https://jordanendres.com/papers/lattice-simd}{jordanendres.com/papers/lattice-simd}
 \jdSummary{High-dimensional optimal lattices---Gosset $\En$, Barnes--Wall $\BW$, and the 24-dimensional Leech lattice $\LambdaL$---approach the Zador--Shannon rate-distortion frontier, yet production vector-search and neural-inference engines default to scalar or 8D quantizers due to decoding complexity and branching. Here we present \lsimd{}, a bare-metal SIMD and formal-verification framework spanning AMD Zen~5 (\texttt{AVX-512+GFNI+VBMI}) and NVIDIA Ada Lovelace (\texttt{sm\_89}) across three pillars. First, exact-integer Nested Voronoi (\texttt{NV}) and Half-Integer (\texttt{HNV}) codecs unify $\En$, $\BW$, and $\LambdaL$ under the norm-2 similarity $S_d$, combining Leech parity-halving with a branchless saturating \texttt{uint16} tropical MOG Hexacode trellis on Zen~5 and zero-spill V4 \texttt{sm\_89} kernels (crushing the V3 $\LambdaL$ cliff by $19.3\times$--$30.2\times$ to $10.84$--$13.50$\,ms via register-cached Bit-31 XOR-in-\texttt{IADD3} and 3-\texttt{IMNMX} \texttt{top2} pruning) to reach within $0.84$--$1.14$\,dB of Shannon. Second, an evolutionary SMT-certified superoptimizer compiles Golay $G_{24}$ and Hexacode $H_6$ maps into Z3-\texttt{unsat}-proved \texttt{lop3.b32}/\texttt{vpternlogd} and \texttt{vgf2p8affineqb} schedules ($3.0\times$--$3.6\times$ fewer ops), achieving $30.2\times$ faster Golay BDD ($0.236$\,ns/cw), $23.7\times$ faster $\LambdaL$ packing, 7-for-7 \texttt{GFNI-2xGolay 1.00b} Pareto dominance, and $14.03$\,Bv/s cold-L2 CUDA FastScan ($33.5\times$ FP16). Third, closed-loop \texttt{SphereScan} ANN and Stage~4 \texttt{SphereLUT} kernels pair with an honest 91-run LLM PTQ falsification (\texttt{GO=0, PIVOT=9, KILL=82}) and $69$ pure \texttt{Init}-only Lean~4.36.0 theorems ($0$~\texttt{sorryAx}, $+5$ failing negative gates).}
 
@@ -106,7 +106,53 @@ $\BW$ (16D) & 0.068075 & +0.878\,dB & 1.17--1.37\,dB & 0.5852 \\
 }
 \end{table}
 
-On bare-metal \textbf{AMD Ryzen 7 9800X3D} (\texttt{AVX-512}), our 32-vector vertical codec passes with 0 bit mismatches and 100\% exact HNF roundtrip across 15,360 blocks ($B \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$): quiescent \texttt{HNV-BW16} ($D{=}768, B{=}3.5$) runs in $526.5$\,ns single-threaded ($25.0\times$ vs.\ scalar; $44.4\times$ at $D{=}1536$) and $116.1$\,ns across 8 threads, while unrolled \texttt{NV-E8} achieves $255.9$\,ns uncontended. On \textbf{NVIDIA RTX 4070 Ti SUPER} (\texttt{sm\_89}), our V3 archival baseline reached $3.438$\,ms on \texttt{HNV-E8} ($D{=}1536$) and $208.9$\,ms on compact \texttt{HNV-Leech24} ($D{=}768, B{=}2.5$). Our V4 zero-spill CUDA overhaul (\texttt{lattice\_sm89\_kernels\_v4.cu}, 42/42 kernels with $0$ local bytes and $0$ PTX \texttt{ld/st.local}, 100\% V3 wire-format compatible, verified across 12,288 random $+$ 192 adversarial blocks per lattice and all 6 Leech solvers with $0$ suboptimal errors and fused-dot L1 relative error $\le 1.93 \times 10^{-7}$) crushes the V3 $\LambdaL$ GPU cliff across an empirical 6-way architecture shootout: 1-thread-per-vector \texttt{L24\_Thread1\_Reg\_D6} ($128$ regs, $15{,}360$\,B SMEM, 0 shuffles, modulo-64 coordinate packing, 16-bit dual-parity column packing, Bit-31 XOR-in-\texttt{IADD3} $+$ wrap-around penalty, GF(4) Hexacode Latin-square 3-\texttt{IMNMX} \texttt{top2} pruning, exact rescan safety net, and 4-register bit-packed exact 4-state DP) beats all warp/sub-warp cooperative solvers ($48.6$--$98.6$\,ms) by $4.2\times$--$4.5\times$, reaching \textbf{10.84 / 13.50 / 12.00\,ms} cold-L2 at $D{=}768, B \in \{2.5, 3.0, 3.5\}$ (\textbf{19.3$\times$ / 16.7$\times$ / 30.2$\times$} faster than V3's $208.9 / 225.4 / 362.4$\,ms; $11.10 / 13.29 / 11.85$\,ms at $D{=}1536$). Simultaneously, \texttt{BW16\_V4\_QStream} ($80$ regs, $32$ \texttt{lop3} ops) runs in \textbf{3.38 / 3.38 / 2.94\,ms} at $D{=}768$ ($3.39 / 3.32 / 3.14$\,ms at $D{=}1536$, strictly monotonic $\text{warm} \le \text{cold}$, beating V3 \texttt{FP16-Dense} $4.555$\,ms across all rates), and \texttt{E8\_V4\_SMEM} hits \textbf{0.978 / 0.981 / 1.046\,ms} (\textbf{130.8--170.5\,GB/s}, $2.31\times$--$2.56\times$ vs.\ V3 and $1.46\times$--$1.56\times$ faster than vectorized \texttt{FP16-Half2-Vec} at $1.526$\,ms / $529.2$\,GB/s).
+\begin{table}[t]
+\centering
+\caption{V4 zero-spill \texttt{sm\_89} fused dequant-GEMV cold-L2 latency ($D{=}768, N{=}524{,}288$; $D{=}1536, N{=}262{,}144$; 42/42 kernels 0 local bytes).}
+\label{tab:cuda-v4}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\jdheadrow \textsf{\textbf{V4 Kernel ($D$)}} & \textsf{\textbf{$B{=}2.5$}} & \textsf{\textbf{$B{=}3.0$}} & \textsf{\textbf{$B{=}3.5$}} & \textsf{\textbf{vs.\ V3}} \\
+\midrule
+\texttt{FP16-Half2-Vec} (768) & \multicolumn{3}{c}{1.53\,ms (529.2\,GB/s)} & ref \\
+\texttt{E8\_V4\_SMEM} (768) & 0.98\,ms & 0.98\,ms & 1.05\,ms & 2.3--2.6$\times$ \\
+\texttt{BW16\_V4\_QStream} (768) & 3.38\,ms & 3.38\,ms & 2.94\,ms & 1.3--2.6$\times$ \\
+\jdbestrow \textbf{\texttt{L24\_Thread1\_Reg\_D6} (768)} & \textbf{10.84\,ms} & \textbf{13.50\,ms} & \textbf{12.00\,ms} & \textbf{16.7--30.2$\times$} \\
+\midrule
+\texttt{E8\_V4\_SMEM} (1536) & 0.99\,ms & 0.98\,ms & 1.06\,ms & 3.5$\times$ \\
+\texttt{BW16\_V4\_QStream} (1536) & 3.39\,ms & 3.32\,ms & 3.14\,ms & 2.8--3.9$\times$ \\
+\jdbestrow \textbf{\texttt{L24\_Thread1\_Reg\_D6} (1536)} & \textbf{11.10\,ms} & \textbf{13.29\,ms} & \textbf{11.85\,ms} & \textbf{8.7--21.8$\times$} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Empirical 6-way $\LambdaL$ \texttt{sm\_89} architecture shootout ($D{=}768, N{=}524{,}288$, cold-L2 ms; all 6 solvers pass 12,480-block parity with 0 suboptimal errors).}
+\label{tab:l24-shootout}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\jdheadrow \textsf{\textbf{Leech24 Solver}} & \textsf{\textbf{Regs}} & \textsf{\textbf{$B{=}2.5$}} & \textsf{\textbf{$B{=}3.0$}} & \textsf{\textbf{$B{=}3.5$}} \\
+\midrule
+\texttt{UniformWarp\_Lop3BDD} & 143--148 & 97.99\,ms & 94.78\,ms & 98.56\,ms \\
+\texttt{Warp32\_D6Pruned} & 144 & 52.78\,ms & 55.06\,ms & 58.02\,ms \\
+\texttt{SubWarp8\_P4\_Branchless} & 165 & 54.90\,ms & 48.61\,ms & 54.61\,ms \\
+\texttt{Warp32\_P4\_Branchless} & 95--96 & 51.12\,ms & 54.23\,ms & 52.29\,ms \\
+\texttt{SubWarp16\_P4\_Branchless} & 121 & 50.24\,ms & 50.40\,ms & 50.77\,ms \\
+\jdbestrow \textbf{\texttt{L24\_Thread1\_Reg\_D6}} & \textbf{128} & \textbf{11.23\,ms} & \textbf{13.36\,ms} & \textbf{12.21\,ms} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+On bare-metal \textbf{AMD Ryzen 7 9800X3D} (\texttt{AVX-512}), our 32-vector vertical codec passes with 0 bit mismatches and 100\% exact HNF roundtrip across 15,360 blocks ($B \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$): quiescent \texttt{HNV-BW16} ($D{=}768, B{=}3.5$) runs in $526.5$\,ns single-threaded ($25.0\times$ vs.\ scalar; $44.4\times$ at $D{=}1536$) and $116.1$\,ns across 8 threads, while unrolled \texttt{NV-E8} achieves $255.9$\,ns uncontended. On \textbf{NVIDIA RTX 4070 Ti SUPER} (\texttt{sm\_89}), our V3 archival baseline reached $3.438$\,ms on \texttt{HNV-E8} ($D{=}1536$) and $208.9$\,ms on compact \texttt{HNV-Leech24} ($D{=}768, B{=}2.5$). Our V4 zero-spill CUDA overhaul (\texttt{lattice\_sm89\_kernels\_v4.cu}, Table~\ref{tab:cuda-v4}, 42/42 kernels with $0$ local bytes and $0$ PTX \texttt{ld/st.local}, 100\% V3 wire-format compatible, verified across 12,288 random $+$ 192 adversarial blocks per lattice and all 6 Leech solvers with $0$ suboptimal errors and fused-dot L1 relative error $\le 1.93 \times 10^{-7}$) crushes the V3 $\LambdaL$ GPU cliff across an empirical 6-way architecture shootout (Table~\ref{tab:l24-shootout}): 1-thread-per-vector \texttt{L24\_Thread1\_Reg\_D6} ($128$ regs, $15{,}360$\,B SMEM, 0 shuffles, modulo-64 coordinate packing, 16-bit dual-parity column packing, Bit-31 XOR-in-\texttt{IADD3} $+$ wrap-around penalty, GF(4) Hexacode Latin-square 3-\texttt{IMNMX} \texttt{top2} pruning, exact rescan safety net, and 4-register bit-packed exact 4-state DP) beats all warp/sub-warp cooperative solvers ($48.6$--$98.6$\,ms) by up to $4.5\times$, reaching \textbf{10.84 / 13.50 / 12.00\,ms} cold-L2 at $D{=}768, B \in \{2.5, 3.0, 3.5\}$ (\textbf{19.3$\times$ / 16.7$\times$ / 30.2$\times$} faster than V3's $208.9 / 225.4 / 362.4$\,ms; $11.10 / 13.29 / 11.85$\,ms at $D{=}1536$). Simultaneously, \texttt{BW16\_V4\_QStream} ($80$ regs, $32$ \texttt{lop3} ops) runs in \textbf{3.38 / 3.38 / 2.94\,ms} at $D{=}768$ ($3.39 / 3.32 / 3.14$\,ms at $D{=}1536$, strictly monotonic $\text{warm} \le \text{cold}$, beating V3 \texttt{FP16-Dense} $4.555$\,ms across all rates), and \texttt{E8\_V4\_SMEM} hits \textbf{0.978 / 0.981 / 1.046\,ms} (\textbf{130.8--170.5\,GB/s}, $2.31\times$--$2.56\times$ vs.\ V3 and $1.46\times$--$1.56\times$ faster than vectorized \texttt{FP16-Half2-Vec} at $1.526$\,ms / $529.2$\,GB/s).
 
 \section{Pillar 2: Alien-Silicon Superoptimization (GFNI, \texttt{VBMI}, \texttt{lop3}/\texttt{vpternlogd})}
 \label{sec:alien}
@@ -181,22 +227,23 @@ All algebraic, trellis, Golay/GFNI, superoptimization, V4 CUDA bit-packing, and 
   \item \texttt{DualBent\allowbreak K4Proof.lean} (6 theorems) \& \texttt{RmsRescaling\allowbreak Proof.lean} (5 theorems): exact 16,384-line Kerdock $K(4)$ structure, histogram $P\cdot V$ exactness, and local MMSE/RMS/unbiased ordering.
   \item \texttt{CudaV4TrellisProof.lean} (13 theorems, \texttt{Neg} \texttt{rc=1}): V4 \texttt{sm\_89} \texttt{lop3<0x96>} parity, half-shift duality, 16-bit column packing bounds, MOG complement diff exactness, GF(4) Hexacode Latin-square bijection, 3-\texttt{IMNMX} \texttt{top2} / 5-\texttt{IMNMX} \texttt{top3} sorting invariants, per-sector rescan soundness, 4-register DP non-bleed, $P_4$ tropical merge exactness, $\BW$ \texttt{0x6CA0} mask \& BDD pruning, Kasami dual inverse over 4,096 syndromes, mod-64 coordinate invariance, and Bit-31 XOR-in-\texttt{IADD3} $+$ wrap-around penalty.
 \end{itemize}
-Of the 69 positive theorems, 29 are strictly constructive (axiom-free) and 40 rely solely on Lean~4's standard classical axioms (\texttt{[propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.\allowbreak sound]}).
+Across all 69 positive theorems under Lean~4.36.0, 1 is strictly axiom-free (\texttt{DualBentK4.\allowbreak dual\_\allowbreak bent\_\allowbreak table\_\allowbreak 56b\_\allowbreak symmetric}), 33 are choice-free (1 axiom-free, 20 \texttt{[propext]}, 12 \texttt{[propext, Quot.sound]}), and 36 use \texttt{[propext, Classical.\allowbreak choice, Quot.\allowbreak sound]} (0 \texttt{sorryAx}, 0 \texttt{native\_decide}; \texttt{Nat.bitwise} depends on \texttt{[propext]} in Lean~4.36.0).
 
 \section{Conclusion}
 \label{sec:conclusion}
 
 \lsimd{} demonstrates that optimal 16D and 24D lattices ($\BW$, $\LambdaL$) and Golay/Kerdock spherical codes can execute at bare-metal DRAM/L3-roofline speed on modern Zen~5 and Ada Lovelace silicon when co-designed with exact-integer similarities, saturating tropical trellises, and SMT-verified GFNI/\texttt{lop3} superoptimization---while pairing strong ANN and kernel wins with rigorous Lean~4.36.0 proofs and transparent negative LLM PTQ falsification.
 
+\newpage
 \begin{naturemethods}
 \begin{jdreportingcard}
   \jdreportrow{Hardware}{AMD Ryzen~7~9800X3D (\texttt{AVX-512+GFNI+VBMI}, 96\,MiB V-Cache) \& RTX~4070~Ti~SUPER (\texttt{sm\_89}).}
-  \jdreportrow{Lean~4.36.0}{69 standalone \texttt{Init}-only theorems (29 axiom-free, 0 \texttt{sorryAx}, 0 \texttt{native\_decide}) + 5 neg.\ gates.}
+  \jdreportrow{Lean~4.36.0}{69 \texttt{Init}-only thms (1 axiom-free, 33 choice-free, 36 classical; 0 \texttt{sorryAx}) + 5 neg.\ gates.}
   \jdreportrow{SMT \& Parity}{Z3 \texttt{unsat} GFNI/\texttt{lop3} + 9 V4 CUDA proofs; 42/42 zero-spill V4 kernels; $2^{24}$ Golay BDD; 0 ULP AVX-512.}
   \jdreportrow{Falsification}{91 pre-registered LLM PTQ runs (\texttt{GO=0, PIVOT=9, KILL=82}) archived transparently.}
 \end{jdreportingcard}
 
-\natavail{Code, formal artifacts, and licensing}{Source code (\texttt{MIT OR Apache-2.0}), formal Lean~4.36.0/Z3 proof witnesses and benchmark telemetry (\texttt{CC0-1.0}), and this manuscript (\texttt{CC-BY-4.0}) are publicly archived at \url{https://github.com/inSeas0n/lattice-simd} (Zenodo DOI~\href{https://doi.org/10.5281/zenodo.25025978}{\texttt{10.5281/\allowbreak zenodo.25025978}}).}
+\natavail{Code, formal artifacts, and licensing}{Source code (\texttt{MIT OR Apache-2.0}), formal Lean~4.36.0/Z3 proof witnesses and benchmark telemetry (\texttt{CC0-1.0}), and this manuscript (\texttt{CC-BY-4.0}) are publicly archived at \url{https://github.com/inSeas0n/lattice-simd} (Zenodo Concept DOI~\href{https://doi.org/10.5281/zenodo.25025977}{\texttt{10.5281/\allowbreak zenodo.25025977}}).}
 
 \natavail{AI assistance and affiliation disclaimer}{This work made use of Gemini~4 Neon~xHigh AI assistance for AVX-512/GFNI/CUDA kernel engineering, superoptimizer scripting, Lean~4 and Z3 proof authoring, and manuscript drafting. All mathematical statements, formal kernel checks, Z3 \texttt{unsat} proofs, bare-metal benchmarks, and falsification audits were independently executed and verified by the human author. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. This manuscript is a self-published independent preprint; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.}
 \end{naturemethods}

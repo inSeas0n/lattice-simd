@@ -2,13 +2,13 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="lattice-simd (v1.0.1): Zen 5 AVX-512+GFNI and CUDA sm_89 exact-integer lattice quantization with 69 Lean 4 + Z3 proofs" src="assets/hero-light.svg" width="100%">
+    <img alt="lattice-simd (v1.1.0): Zen 5 AVX-512+GFNI and zero-spill V4 CUDA sm_89 exact-integer lattice quantization with 69 Lean 4 + Z3 proofs" src="assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/inSeas0n/lattice-simd/releases/tag/v1.0.1"><img src="https://img.shields.io/github/v/release/inSeas0n/lattice-simd?style=flat-square&color=3085ff&label=Release" alt="Release v1.0.1"></a>
-  <a href="https://doi.org/10.5281/zenodo.25025978"><img src="https://img.shields.io/badge/v1.0.1_DOI-10.5281%2Fzenodo.25025978-3085ff?style=flat-square" alt="v1.0.1 DOI"></a>
+  <a href="https://github.com/inSeas0n/lattice-simd/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/inSeas0n/lattice-simd?style=flat-square&color=3085ff&label=Release" alt="Release v1.1.0"></a>
+  <a href="https://doi.org/10.5281/zenodo.25025977"><img src="https://img.shields.io/badge/Concept_DOI-10.5281%2Fzenodo.25025977-3085ff?style=flat-square" alt="Concept DOI"></a>
   <a href="https://github.com/inSeas0n/lattice-simd/actions/workflows/verify.yml"><img src="https://img.shields.io/github/actions/workflow/status/inSeas0n/lattice-simd/verify.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/License-MIT_OR_Apache--2.0-30b89b?style=flat-square" alt="License: MIT OR Apache-2.0"></a>
   <a href="https://jordanendres.com/systems#lattice-simd"><img src="https://img.shields.io/badge/Hub-jordanendres.com-7472fe?style=flat-square" alt="Systems Hub"></a>
@@ -19,11 +19,11 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · Related: [`lattice-quantizer-records`](https://github.com/inSeas0n/lattice-quantizer-records) · [`Cone-RaBitQ`](https://github.com/inSeas0n/Cone-RaBitQ) · [`SphereLUT`](https://github.com/inSeas0n/SphereLUT) · [Agent Index](llms.txt) · [All 16 Repos](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
-# `lattice-simd` (`v1.0.1`)
+# `lattice-simd` (`v1.1.0`)
 
-`lattice-simd` compiles exact-integer Nested Voronoi (`E₈`, `BW₁₆`, Leech `Λ₂₄`) lattice quantizers and evolutionary ternary Boolean (`lop3` / `vpternlogd` / `GFNI`) circuits directly onto Zen 5 AVX-512+GFNI and NVIDIA `sm_89` CUDA silicon. It ships 69 standalone `Init`-only Lean 4.36.0 theorems across 7 modules, 5 failing negative controls, Z3 `unsat` circuit and CUDA V4 trellis/packing proofs, zero-spill V4 `sm_89` fused dequant-GEMV kernels (`19.3×–30.2×` faster Leech `Λ₂₄` vs V3), bare-metal Stage 4 `SphereLUT` kernels, and our honest 91-run Stage 2 sub-2-bit LLM PTQ falsification audit (`GO=0, PIVOT=9, KILL=82`).
+`lattice-simd` compiles exact-integer Nested Voronoi (`E₈`, `BW₁₆`, Leech `Λ₂₄`) lattice quantizers and evolutionary ternary Boolean (`lop3` / `vpternlogd` / `GFNI`) circuits directly onto Zen 5 AVX-512+GFNI and NVIDIA `sm_89` CUDA silicon. It ships 69 standalone `Init`-only Lean 4.36.0 theorems across 7 modules (`1` strictly axiom-free, `33` choice-free, `36` `Classical.choice`; `0 sorryAx`), 5 failing negative controls, Z3 `unsat` circuit and CUDA V4 trellis/packing proofs, zero-spill V4 `sm_89` fused dequant-GEMV kernels (`19.3×–30.2×` faster Leech `Λ₂₄` vs V3), bare-metal Stage 4 `SphereLUT` kernels, and our honest 91-run Stage 2 sub-2-bit LLM PTQ falsification audit (`GO=0, PIVOT=9, KILL=82`).
 
-### Key Verified Results (`v1.0.1` + V4 `sm_89` Kernels on `main`)
+### Key Verified Results (`v1.1.0`)
 
 | Subsystem | Target Silicon | Key Result | Verification |
 | :--- | :--- | :--- | :--- |
@@ -38,7 +38,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/pareto-silicon-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/pareto-silicon-light.svg">
-    <img alt="Zen 5 AVX-512 GFNI Pareto frontier, CUDA sm_89 14.03 Bv/s FastScan, Z3 lop3 circuit compression, and honest Stage 2 PTQ scorecard" src="assets/pareto-silicon-light.svg" width="100%">
+    <img alt="Zen 5 AVX-512 GFNI Pareto frontier, V4 sm_89 zero-spill NV/HNV breakthrough, CUDA sm_89 14.03 Bv/s FastScan, Z3 lop3 circuit compression, and honest Stage 2 PTQ scorecard" src="assets/pareto-silicon-light.svg" width="100%">
   </picture>
 </p>
 
@@ -65,7 +65,7 @@ uv run python verify_lattice_simd.py --check-lean
 - **Manuscript & Agent Index:** [`paper/main.tex`](paper/main.tex) · [6-Page Preprint PDF](https://jordanendres.com/papers/lattice-simd.pdf) · [`llms.txt`](llms.txt) · [`AGENTS.md`](AGENTS.md) · [`SHA256SUMS.txt`](SHA256SUMS.txt) · Concept DOI [`10.5281/zenodo.25025977`](https://doi.org/10.5281/zenodo.25025977).
 
 <details>
-<summary>BibTeX Citation (lattice-simd v1.0.1)</summary>
+<summary>BibTeX Citation (lattice-simd v1.1.0)</summary>
 
 ```bibtex
 @software{endres2026latticesimd,
@@ -73,10 +73,10 @@ uv run python verify_lattice_simd.py --check-lean
   title        = {lattice-simd: Bare-Metal Exact-Integer Nested Voronoi (E8, BW16, Leech24), Alien-Silicon GFNI/lop3 Superoptimization, and SphereLUT Quantization Kernels},
   year         = {2026},
   month        = dec,
-  version      = {1.0.1},
+  version      = {1.1.0},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25025978},
-  url          = {https://doi.org/10.5281/zenodo.25025978}
+  doi          = {10.5281/zenodo.25025977},
+  url          = {https://doi.org/10.5281/zenodo.25025977}
 }
 ```
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 418" width="900" height="418" role="img" aria-labelledby="ls-hero-dark-t ls-hero-dark-d">
   <title id="ls-hero-dark-t">lattice-simd</title>
-  <desc id="ls-hero-dark-d">Exact-Integer Nested Voronoi (E8, BW16, Λ24) · GFNI/lop3 Superoptimization · SphereLUT &amp; PTQ Audit</desc>
+  <desc id="ls-hero-dark-d">Exact-Integer Nested Voronoi (E8, BW16, Λ24) · Zero-Spill V4 CUDA · GFNI/lop3 Superopt</desc>
   <defs>
     <linearGradient id="ls-hero-dark-crown" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#4C96FF"/>
@@ -75,10 +75,10 @@
     <path d="M -8.0 0 A 8.0 8.0 0 0 1 0 -8.0" fill="none" stroke="#34A853" stroke-width="3.4"/>
     <circle cx="0" cy="0" r="3.7" fill="#141619"/>
   </g>
-  <text x="226" y="55.5" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.6" font-weight="700" letter-spacing="0.35" fill="#8EBCFF">ZEN 5 AVX-512+GFNI+VBMI &amp; CUDA sm_89 · MIT OR APACHE-2.0 · v1.0.1</text>
+  <text x="226" y="55.5" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.6" font-weight="700" letter-spacing="0.35" fill="#8EBCFF">ZEN 5 AVX-512+GFNI+VBMI &amp; CUDA sm_89 · MIT OR APACHE-2.0 · v1.1.0</text>
   <text x="198" y="106" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="38.0" font-weight="800" letter-spacing="-0.6" fill="#F0F2F5">lattice-simd</text>
   <text x="198" y="137" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="18.0" font-weight="500" fill="#C7CDD6">Exact-Integer Nested Voronoi (E<tspan baseline-shift="sub" font-size="72%">8</tspan>, BW<tspan baseline-shift="sub" font-size="72%">16</tspan>, Λ<tspan baseline-shift="sub" font-size="72%">24</tspan>)</text>
-  <text x="198" y="170" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="18.0" font-weight="500" fill="#C7CDD6">GFNI/lop3 Superoptimization · SphereLUT &amp; PTQ Audit</text>
+  <text x="198" y="170" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="18.0" font-weight="500" fill="#C7CDD6">Zero-Spill V4 CUDA · GFNI/lop3 Superopt</text>
   <g transform="translate(32.0,206.0)">
     <rect x="0" y="0" width="410" height="84" rx="14" fill="#1A1C20" stroke="#245E46" stroke-width="1.2"/>
     <rect x="14" y="16" width="5" height="52" rx="2.5" fill="#1CD173"/>
@@ -94,13 +94,13 @@
   <g transform="translate(32.0,304.0)">
     <rect x="0" y="0" width="410" height="84" rx="14" fill="#1A1C20" stroke="#6B561B" stroke-width="1.2"/>
     <rect x="14" y="16" width="5" height="52" rx="2.5" fill="#FFD22E"/>
-    <text x="32" y="40" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="24.0" font-weight="800" fill="#F0F2F5">30.2× Golay BDD</text>
-    <text x="32" y="66" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="15.2" font-weight="600" fill="#FFE074">0.236 ns/cw · 0 / 2<tspan baseline-shift="super" font-size="72%">24</tspan> err</text>
+    <text x="32" y="40" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="24.0" font-weight="800" fill="#F0F2F5">30.2× V4 Leech24</text>
+    <text x="32" y="66" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="15.2" font-weight="600" fill="#FFE074">10.84–13.50 ms · 42/42 0-spill</text>
   </g>
   <g transform="translate(458.0,304.0)">
     <rect x="0" y="0" width="410" height="84" rx="14" fill="#1A1C20" stroke="#424087" stroke-width="1.2"/>
     <rect x="14" y="16" width="5" height="52" rx="2.5" fill="#8D8BFF"/>
-    <text x="32" y="40" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="24.0" font-weight="800" fill="#F0F2F5">56 Lean 4 + Z3</text>
-    <text x="32" y="66" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="15.2" font-weight="600" fill="#BCB9FF">4 neg gates · Honest PTQ Kill</text>
+    <text x="32" y="40" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="24.0" font-weight="800" fill="#F0F2F5">69 Lean 4 + Z3</text>
+    <text x="32" y="66" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="15.2" font-weight="600" fill="#BCB9FF">5 neg gates · Honest PTQ Kill</text>
   </g>
 </svg>

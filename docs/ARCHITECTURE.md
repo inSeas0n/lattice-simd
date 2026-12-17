@@ -1,4 +1,4 @@
-# `lattice-simd` (`v1.0.1`) Architecture & Three Systems Pillars
+# `lattice-simd` (`v1.1.0`) Architecture & Three Systems Pillars
 
 Companion deep-dive reference to [`../README.md`](../README.md). Formal proof inventory: [`PROOFS.md`](PROOFS.md). Honest LLM PTQ falsification audit: [`lattice_llm_ptq_audit.md`](lattice_llm_ptq_audit.md).
 
