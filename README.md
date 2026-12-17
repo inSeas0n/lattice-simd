@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/inSeas0n/lattice-simd/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/inSeas0n/lattice-simd?style=flat-square&color=3085ff&label=Release" alt="Release v1.1.0"></a>
-  <a href="https://doi.org/10.5281/zenodo.25025977"><img src="https://img.shields.io/badge/Concept_DOI-10.5281%2Fzenodo.25025977-3085ff?style=flat-square" alt="Concept DOI"></a>
+  <a href="https://doi.org/10.5281/zenodo.25322631"><img src="https://img.shields.io/badge/v1.1.0_DOI-10.5281%2Fzenodo.25322631-3085ff?style=flat-square" alt="v1.1.0 DOI"></a>
   <a href="https://github.com/inSeas0n/lattice-simd/actions/workflows/verify.yml"><img src="https://img.shields.io/github/actions/workflow/status/inSeas0n/lattice-simd/verify.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/License-MIT_OR_Apache--2.0-30b89b?style=flat-square" alt="License: MIT OR Apache-2.0"></a>
   <a href="https://jordanendres.com/systems#lattice-simd"><img src="https://img.shields.io/badge/Hub-jordanendres.com-7472fe?style=flat-square" alt="Systems Hub"></a>
@@ -75,8 +75,8 @@ uv run python verify_lattice_simd.py --check-lean
   month        = dec,
   version      = {1.1.0},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25025977},
-  url          = {https://doi.org/10.5281/zenodo.25025977}
+  doi          = {10.5281/zenodo.25322631},
+  url          = {https://doi.org/10.5281/zenodo.25322631}
 }
 ```
 
